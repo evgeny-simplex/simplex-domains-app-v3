@@ -199,7 +199,7 @@ type CreateTransactionRequestUnsafeParameters = {
 
 const ownerRefused = 'We cannot register a name to this address. Please contact support.'
 
-const undeclared = 'Confirm that the sanctions restrictions do not apply to you.'
+const undeclared = 'Confirm that sanctions do not apply to you.'
 
 const uncheckedName = (name: string) =>
   `${name} could not be checked, and is checked again on the next block.`

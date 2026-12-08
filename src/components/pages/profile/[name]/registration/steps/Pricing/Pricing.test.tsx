@@ -371,7 +371,10 @@ describe('Pricing', () => {
 
   const expectNameCheck = (
     enabled: boolean,
-    { owner = '0x123', declaration = 1 }: { owner?: string | null; declaration?: number | null } = {},
+    {
+      owner = '0x123',
+      declaration = 1,
+    }: { owner?: string | null; declaration?: number | null } = {},
   ) =>
     expect(mockUseNameCheck).toHaveBeenLastCalledWith({
       name: 'alicebob.simplex',
@@ -407,11 +410,11 @@ describe('Pricing', () => {
     })
     render(<Pricing {...props} />)
     expect(screen.getByTestId('declaration-accept')).not.toBeChecked()
-    expect(screen.getByText('sanctions restrictions')).toHaveAttribute(
+    expect(screen.getByText('sanctions')).toHaveAttribute(
       'href',
       'https://simplex.domains/#/restrictions',
     )
-    expect(screen.getByText('sanctions restrictions')).toHaveAttribute('target', '_blank')
+    expect(screen.getByText('sanctions')).toHaveAttribute('target', '_blank')
     expectNameCheck(true, { declaration: null })
     expect(screen.getByTestId('next-button')).toBeDisabled()
     await userEvent.click(screen.getByTestId('declaration-accept'))

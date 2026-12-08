@@ -111,16 +111,16 @@ export const DeclarationCheck = ({
       <Checkbox
         id={DECLARATION_ID}
         data-testid="declaration-accept"
-        label="I confirm that the sanctions restrictions do not apply to me."
+        label="I confirm that sanctions do not apply to me."
         hideLabel
         checked={declared}
         onChange={(e) => setDeclared(e.target.checked)}
       />
     </div>
     <DeclarationText htmlFor={DECLARATION_ID}>
-      I confirm that the{' '}
+      I confirm that{' '}
       <RestrictionsLink href={SANCTIONS_RESTRICTIONS_URL} target="_blank" rel="noopener noreferrer">
-        sanctions restrictions
+        sanctions
       </RestrictionsLink>{' '}
       do not apply to me.
     </DeclarationText>
