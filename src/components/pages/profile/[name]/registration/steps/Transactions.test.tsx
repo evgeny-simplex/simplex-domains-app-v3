@@ -206,9 +206,7 @@ describe('Transactions', () => {
     expect(createTransactionFlow).toHaveBeenCalledWith(
       `commit-${NAME}-${OWNER}`,
       expect.objectContaining({
-        transactions: [
-          { name: 'commitName', data: expect.objectContaining({ declaration: 1 }) },
-        ],
+        transactions: [{ name: 'commitName', data: expect.objectContaining({ declaration: 1 }) }],
       }),
     )
   })

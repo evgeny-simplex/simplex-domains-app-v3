@@ -139,8 +139,10 @@ describe('checkName', () => {
 type Props = { enabled: boolean; owner?: Address; declaration?: number }
 
 const renderCheck = (name: string, initialProps: Props) =>
-  renderHook(({ enabled, owner, declaration }: Props) =>
-    useNameCheck({ name, owner, declaration, enabled }), { initialProps })
+  renderHook(
+    ({ enabled, owner, declaration }: Props) => useNameCheck({ name, owner, declaration, enabled }),
+    { initialProps },
+  )
 
 describe('useNameCheck', () => {
   it.each([
