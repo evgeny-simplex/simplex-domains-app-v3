@@ -8,6 +8,7 @@ import {
   committedAt,
   CONTACT_LINKS,
   createSubname,
+  expiryOf,
   GRACE_PERIOD_DAYS,
   holderOf,
   register,
@@ -234,7 +235,7 @@ test('registration of an owner listed after the commit', async ({ page, app }) =
   await expect(transactionDialog(page)).toContainText(OWNER_REFUSED)
   await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
   await matchDialog(page, 'refused-register', countdown(page))
-  expect(await holderOf('freshname')).toBe(zeroAddress)
+  expect(await expiryOf('freshname')).toBe(0n)
 })
 
 test('pricing while public sales are closed', async ({ page, app }) => {
