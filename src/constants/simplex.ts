@@ -22,3 +22,4 @@ export const MAX_SPONSORED_REGISTRATION_DURATION = 11 * ONE_YEAR
 export const MIN_DISPUTE_DAYS = 14
 
 export const SANCTIONS_DECLARATION_VERSION = 1
+export const SANCTIONS_RESTRICTIONS_URL = 'https://simplex.domains/#/restrictions'

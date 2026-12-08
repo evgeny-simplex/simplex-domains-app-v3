@@ -505,7 +505,7 @@ describe('TransactionStageModal', () => {
           async (name) => {
             const registration = {
               name,
-              data: { name: 'alicebakery.simplex' },
+              data: { name: 'alicebakery.simplex', declaration: 1 },
               ...failed,
             } as unknown as GenericTransaction
             const failNow = await failsAgain(registration)
@@ -527,7 +527,7 @@ describe('TransactionStageModal', () => {
             })
             const failNow = await failsAgain({
               name,
-              data: { name: 'alicebakery.simplex' },
+              data: { name: 'alicebakery.simplex', declaration: 1 },
               ...failed,
             } as unknown as GenericTransaction)
             expect(screen.getByText('User rejected the request.')).toBeVisible()

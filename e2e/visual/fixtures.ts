@@ -80,7 +80,10 @@ const serveExternal = async (route: Route) => {
   if (isRpc(url)) return route.fulfill({ response: await route.fetch({ url: RPC_URL }) })
   if (request.url() === NAME_CHECK)
     return route.fulfill({
-      json: { unavailable: request.postDataJSON().label === UNAVAILABLE_LABEL, walletRefused: false },
+      json: {
+        unavailable: request.postDataJSON().label === UNAVAILABLE_LABEL,
+        walletRefused: false,
+      },
     })
   if (`${url.origin}${url.pathname}` === DNS_OVER_HTTPS)
     return route.fulfill({
@@ -313,6 +316,11 @@ export const matchDialog = async (page: Page, name: string, mask: Locator[] = []
 export const acceptTerms = async (page: Page) => {
   await page.getByTestId('terms-accept').dispatchEvent('click')
   await expect(page.getByTestId('terms-accept')).toBeChecked()
+}
+
+export const acceptDeclaration = async (page: Page) => {
+  await page.getByTestId('declaration-accept').dispatchEvent('click')
+  await expect(page.getByTestId('declaration-accept')).toBeChecked()
 }
 
 export const scrollTermsToEnd = (page: Page) =>

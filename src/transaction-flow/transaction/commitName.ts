@@ -9,7 +9,12 @@ import { SignedCredit } from '@app/utils/snrcSponsor'
 
 import acceptTerms from './acceptTerms'
 
-type Data = RegistrationParameters & { name: string; terms?: Terms; credit?: SignedCredit }
+type Data = RegistrationParameters & {
+  name: string
+  terms?: Terms
+  credit?: SignedCredit
+  declaration?: number
+}
 
 const displayItems = (
   { name, owner, terms, credit }: Data,
@@ -35,7 +40,7 @@ const displayItems = (
 const transaction = async ({
   client,
   connectorClient,
-  data: { terms, credit, ...data },
+  data: { terms, credit, declaration, ...data },
 }: TransactionFunctionParameters<Data>) => {
   if (!terms) return commitName.makeFunctionData(connectorClient, data)
   const intent = credit?.intents.terms?.intent
@@ -44,6 +49,7 @@ const transaction = async ({
     connectorClient,
     data: {
       name: data.name,
+      owner: data.owner,
       commitment: makeCommitment(data),
       terms,
       intent: intent && { ...intent, signer: data.owner },

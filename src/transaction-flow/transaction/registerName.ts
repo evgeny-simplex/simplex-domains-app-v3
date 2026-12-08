@@ -9,7 +9,7 @@ import { Transaction, TransactionDisplayItem, TransactionFunctionParameters } fr
 import { Credit, makeRegisterWithCreditCall } from '@app/utils/snrcSponsor'
 import { calculateValueWithBuffer, formatDurationOfDates } from '@app/utils/utils'
 
-type Data = RegistrationParameters & { credit?: Credit }
+type Data = RegistrationParameters & { credit?: Credit; declaration?: number }
 const now = Math.floor(Date.now())
 const displayItems = (
   { name, owner, duration, credit }: Data,
@@ -38,7 +38,7 @@ const displayItems = (
 const transaction = async ({
   client,
   connectorClient,
-  data: { credit, ...data },
+  data: { credit, declaration, ...data },
 }: TransactionFunctionParameters<Data>) => {
   if (credit) {
     const { address, ...call } = makeRegisterWithCreditCall({

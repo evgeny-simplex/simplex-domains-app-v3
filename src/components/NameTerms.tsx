@@ -3,9 +3,10 @@ import type { ComponentPropsWithoutRef } from 'react'
 import styled, { css } from 'styled-components'
 import { match, P } from 'ts-pattern'
 
-import { Button, CheckboxRow, Helper, Typography } from '@ensdomains/thorin'
+import { Button, Checkbox, CheckboxRow, Helper, Typography } from '@ensdomains/thorin'
 
 import { Outlink } from '@app/components/Outlink'
+import { SANCTIONS_RESTRICTIONS_URL } from '@app/constants/simplex'
 import { useNameTerms } from '@app/hooks/useNameTerms'
 import { useTermsAcceptance } from '@app/hooks/useTermsAcceptance'
 
@@ -69,6 +70,39 @@ const TermsBox = styled.div(
       margin-bottom: 0;
     }
   `,
+)
+
+const RestrictionsLink = styled.a(
+  ({ theme }) => css`
+    color: ${theme.colors.accent};
+  `,
+)
+
+export const DeclarationCheck = ({
+  declared,
+  setDeclared,
+}: {
+  declared: boolean
+  setDeclared: (declared: boolean) => void
+}) => (
+  <Checkbox
+    data-testid="declaration-accept"
+    label={
+      <>
+        I confirm that the{' '}
+        <RestrictionsLink
+          href={SANCTIONS_RESTRICTIONS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          sanctions restrictions
+        </RestrictionsLink>{' '}
+        do not apply to me.
+      </>
+    }
+    checked={declared}
+    onChange={(e) => setDeclared(e.target.checked)}
+  />
 )
 
 const Content = styled.div(

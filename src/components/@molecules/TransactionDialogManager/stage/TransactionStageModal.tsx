@@ -493,7 +493,7 @@ export const TransactionStageModal = ({
     enabled: !!transaction && !!transaction.hash && transactionStatus === 'failed',
   })
 
-  const isRegistration = transaction.name === 'commitName' || transaction.name === 'registerName'
+  const isRegistration = ['commitName', 'registerName', 'acceptTerms'].includes(transaction.name)
 
   const preTransactionError = useMemo(
     () =>

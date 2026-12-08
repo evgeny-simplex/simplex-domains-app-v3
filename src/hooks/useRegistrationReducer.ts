@@ -135,6 +135,7 @@ export const reducer = (state: RegistrationReducerData, action: RegistrationRedu
       item.durationType = action.payload.durationType
       item.terms = action.payload.terms
       item.credit = action.payload.credit
+      item.declaration = action.payload.declaration
       break
     }
     case 'setTransactionsData': {
@@ -173,6 +174,10 @@ export const reducer = (state: RegistrationReducerData, action: RegistrationRedu
     }
     case 'setCredit': {
       item.credit = action.payload
+      break
+    }
+    case 'setDeclaration': {
+      item.declaration = action.payload
       break
     }
     // no default

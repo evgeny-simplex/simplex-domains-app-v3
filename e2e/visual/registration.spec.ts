@@ -19,6 +19,7 @@ import {
   type User,
 } from './chain'
 import {
+  acceptDeclaration,
   acceptTerms,
   completeTransactions,
   connectButton,
@@ -63,6 +64,9 @@ const registerOnPayablePath = async (page: Page, app: App, label: string, screen
   await matchScreen(page, `${screens}-pricing.png`)
 
   await acceptTerms(page)
+  await expect(page.getByTestId('next-button')).toHaveText('Next')
+  await expect(page.getByTestId('next-button')).toBeDisabled()
+  await acceptDeclaration(page)
   await expect(page.getByTestId('next-button')).toHaveText('Next')
   await networkFeeEstimated(page)
   await matchScreen(page, `${screens}-pricing-accepted.png`)
@@ -132,6 +136,7 @@ test('registration of a name that the store does not sell', async ({ page, app }
   await setPublicSalesOpen(true)
   await app.open(`/${UNAVAILABLE_LABEL}.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
+  await acceptDeclaration(page)
   await expect(page.getByTestId('name-unavailable')).toContainText(
     `${UNAVAILABLE_LABEL}.${TLD} is not available`,
   )
@@ -145,6 +150,7 @@ test('registration while the name cannot be checked', async ({ page, app }) => {
   await page.route(NAME_CHECK, (route) => route.abort())
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
+  await acceptDeclaration(page)
   await expect(page.getByTestId('name-check-failed')).toBeVisible()
   await networkFeeEstimated(page)
   await matchScreen(page, 'unchecked-pricing.png')
@@ -158,6 +164,7 @@ test('registration of a name made unavailable before its commit', async ({ page,
   await setPublicSalesOpen(true)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
+  await acceptDeclaration(page)
   await page.getByTestId('next-button').click()
   await page.getByTestId('profile-submit-button').click()
   await page.route(NAME_CHECK, (route) =>
@@ -182,6 +189,7 @@ test('registration to a listed owner', async ({ page, app }) => {
   await page.route(NAME_CHECK, refuseOwner)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
+  await acceptDeclaration(page)
   await expect(page.getByTestId('wallet-refused')).toContainText(
     'We cannot register a name to this address.',
   )
@@ -194,6 +202,7 @@ test('registration of an owner listed before the commit', async ({ page, app }) 
   await setPublicSalesOpen(true)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
+  await acceptDeclaration(page)
   await page.getByTestId('next-button').click()
   await page.getByTestId('profile-submit-button').click()
   await page.route(NAME_CHECK, refuseOwner)
@@ -210,6 +219,7 @@ test('registration of an owner listed after the commit', async ({ page, app }) =
   await setPublicSalesOpen(true)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
+  await acceptDeclaration(page)
   await page.getByTestId('next-button').click()
   await page.getByTestId('profile-submit-button').click()
   await networkFeeEstimated(page)
@@ -249,6 +259,7 @@ test('registration from a registrar allowance while sales are closed', async ({ 
   await setAllowance(PARTNER, 1000)
   await app.open(`/${label}.${TLD}/register`, { accounts: [PARTNER] })
   await acceptTerms(page)
+  await acceptDeclaration(page)
   await expect(page.getByTestId('next-button')).toHaveText('Register with allowance')
   await expect(page.getByTestId('next-button')).toBeEnabled()
   await expect(page.getByText('$900.00')).toBeVisible()
@@ -276,6 +287,7 @@ test('registration from an allowance that is too low', async ({ page, app }) => 
   await setAllowance(PARTNER, 10)
   await app.open(`/partnername.${TLD}/register`, { accounts: [PARTNER] })
   await acceptTerms(page)
+  await acceptDeclaration(page)
   await expect(page.getByTestId('next-button')).toHaveText('Allowance too low')
   await expect(page.getByText('-$90.00')).toBeVisible()
   await matchScreen(page, 'allowance-too-low.png')
@@ -289,6 +301,7 @@ test('registration from an allowance to a temporary owner', async ({ page, app }
     accounts: [PARTNER, TEMPORARY_OWNER],
   })
   await acceptTerms(page)
+  await acceptDeclaration(page)
   await expect(page.getByTestId(`owner-${owner}`)).toBeVisible()
   await expect(page.getByTestId('next-button')).toBeEnabled()
   await matchScreen(page, 'owner-choice.png')

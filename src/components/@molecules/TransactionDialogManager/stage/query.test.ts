@@ -39,6 +39,7 @@ vi.mock('@app/utils/query/createAccessList')
 
 const ACCOUNT = '0x1111111111111111111111111111111111111111'
 const CONTROLLER = '0x6666666666666666666666666666666666666666'
+const TEMPORARY_OWNER = '0x7777777777777777777777777777777777777777'
 const REGISTRATION = {
   name: 'alicebakery.simplex',
   owner: ACCOUNT,
@@ -46,6 +47,7 @@ const REGISTRATION = {
   secret: zeroHash,
   resolverAddress: zeroAddress,
 } as const
+const DECLARED = { ...REGISTRATION, declaration: 1 }
 
 const OWNER_REFUSED = 'We cannot register a name to this address. Please contact support.'
 const UNCHECKED =
@@ -60,7 +62,7 @@ describe('createTransactionRequestQueryFn', () => {
   const mockGetCommitment = vi.mocked(getCommitment)
   const mockCreateTransactionRequest = vi.mocked(createTransactionRequest)
 
-  const createRequest = (name: TransactionName, client = {}, data: object = REGISTRATION) =>
+  const createRequest = (name: TransactionName, client = {}, data: object = DECLARED) =>
     createTransactionRequestQueryFn({ getClient: () => client } as unknown as ConfigWithEns)({
       connectorClient: { account: { address: ACCOUNT } } as unknown as ConnectorClientWithEns,
       connections: [] as never,
@@ -102,7 +104,7 @@ describe('createTransactionRequestQueryFn', () => {
     setAnswer()
     const client = {}
     const data = {
-      ...REGISTRATION,
+      ...DECLARED,
       terms: { kind: 'general', hash: zeroHash },
       credit: { owner: ACCOUNT },
     }
@@ -171,22 +173,54 @@ describe('createTransactionRequestQueryFn', () => {
   })
 
   it.each([
-    ['to a refused owner', () => answered(false, true), OWNER_REFUSED],
-    ['that could not be checked', () => unanswered(), UNCHECKED],
-  ])('should create no register %s', async (_, setAnswer, message) => {
+    ['registerName', 'to a refused owner', () => answered(false, true), OWNER_REFUSED],
+    ['registerName', 'that could not be checked', () => unanswered(), UNCHECKED],
+    ['acceptTerms', 'to a refused owner', () => answered(false, true), OWNER_REFUSED],
+    ['acceptTerms', 'that could not be checked', () => unanswered(), UNCHECKED],
+  ] as const)('should create no %s %s', async (name, _, setAnswer, message) => {
     setAnswer()
-    const { data, error } = await createRequest('registerName')
+    const { data, error } = await createRequest(name)
     expect(data).toBeNull()
     expect(error?.message).toBe(message)
     expect(mockCreateTransactionRequest).not.toHaveBeenCalled()
   })
+
+  it('should create the acceptance of the terms of an owner not refused', async () => {
+    answered(false)
+    expect((await createRequest('acceptTerms')).data).not.toBeNull()
+  })
+
+  it.each(['commitName', 'registerName', 'acceptTerms'] as const)(
+    'should create no %s without the declaration, asking nothing',
+    async (name) => {
+      mockGetCommitment.mockResolvedValue({ timestamp: 1n, isExpired: false })
+      const { data, error } = await createRequest(name, {}, REGISTRATION)
+      expect(data).toBeNull()
+      expect(error?.message).toBe(
+        'Confirm that the sanctions restrictions do not apply to you.',
+      )
+      expect(mockCheckName).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each(['commitName', 'registerName', 'acceptTerms'] as const)(
+    'should ask about the owner of %s with the allowance, not the connected account',
+    async (name) => {
+      answered(false)
+      await createRequest(name, {}, { ...DECLARED, owner: TEMPORARY_OWNER })
+      expect(mockCheckName).toHaveBeenCalledWith({
+        name: 'alicebakery.simplex',
+        owner: TEMPORARY_OWNER,
+        declaration: 1,
+      })
+    },
+  )
 
   it.each([
     'extendNames',
     'offerName',
     'claimName',
     'createSubname',
-    'acceptTerms',
     'updateProfileRecords',
   ] as const)('should create %s without a check', async (name) => {
     expect((await createRequest(name)).data).not.toBeNull()

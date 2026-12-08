@@ -1,7 +1,6 @@
 import { QueryFunctionContext, queryOptions } from '@tanstack/react-query'
 import { Address } from 'viem'
 
-import { SANCTIONS_DECLARATION_VERSION } from '@app/constants/simplex'
 import { CreateQueryKey } from '@app/types'
 import { useQuery } from '@app/utils/query/useQuery'
 
@@ -19,17 +18,19 @@ const isCleared = ({ unavailable, walletRefused }: NameCheckAnswer) =>
 
 const clearedUntil = new Map<string, number>()
 
+type NameCheckRequest = { name: string; owner: Address; declaration: number }
+
 const askNamesService = async (
   service: string,
   label: string,
-  owner: Address,
+  { owner, declaration }: NameCheckRequest,
 ): Promise<NameCheckAnswer> => {
   const controller = new AbortController()
   const limit = setTimeout(() => controller.abort(), ANSWER_TIME_LIMIT)
   try {
     const response = await fetch(`${service}/api/name/check`, {
       method: 'POST',
-      body: JSON.stringify({ label, wallet: owner, declaration: SANCTIONS_DECLARATION_VERSION }),
+      body: JSON.stringify({ label, wallet: owner, declaration }),
       redirect: 'error',
       signal: controller.signal,
     })
@@ -43,26 +44,27 @@ const askNamesService = async (
   }
 }
 
-export const checkName = async ({ name, owner }: { name: string; owner: Address }) => {
+export const checkName = async (request: NameCheckRequest) => {
   const service = process.env.NEXT_PUBLIC_NAMES_SERVICE_URL
   if (!service) return clearedAnswer
-  const label = name.split('.')[0]
-  const key = `${label} ${owner.toLowerCase()}`
+  const label = request.name.split('.')[0]
+  const key = `${label} ${request.owner.toLowerCase()} ${request.declaration}`
   if (Date.now() < (clearedUntil.get(key) ?? 0)) return clearedAnswer
-  const answer = await askNamesService(service, label, owner)
+  const answer = await askNamesService(service, label, request)
   if (isCleared(answer)) clearedUntil.set(key, Date.now() + ANSWER_KEPT)
   return answer
 }
 
 type NameCheckQueryKey = CreateQueryKey<
-  { name: string; owner: Address | undefined },
+  { name: string; owner: Address | undefined; declaration: number | undefined },
   'checkName',
   'independent'
 >
 
 const checkNameQueryFn = ({
-  queryKey: [{ name, owner }],
-}: QueryFunctionContext<NameCheckQueryKey>) => checkName({ name, owner: owner! })
+  queryKey: [{ name, owner, declaration }],
+}: QueryFunctionContext<NameCheckQueryKey>) =>
+  checkName({ name, owner: owner!, declaration: declaration! })
 
 type NameCheckStatus =
   | 'unasked'
@@ -94,15 +96,17 @@ const getNameCheckStatus = ({
 export const useNameCheck = ({
   name,
   owner,
+  declaration,
   enabled,
 }: {
   name: string
   owner?: Address
+  declaration?: number
   enabled: boolean
 }) => {
-  const asked = enabled && !!owner
+  const asked = enabled && !!owner && !!declaration
   const initialOptions = useQueryOptions({
-    params: { name, owner },
+    params: { name, owner, declaration },
     functionName: 'checkName',
     queryDependencyType: 'independent',
     queryFn: checkNameQueryFn,

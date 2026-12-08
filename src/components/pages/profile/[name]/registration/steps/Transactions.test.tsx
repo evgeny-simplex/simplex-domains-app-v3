@@ -86,6 +86,7 @@ const registrationData = {
   reverseRecord: false,
   referrer: zeroHash,
   terms: { kind: 'general', hash: GENERAL_TERMS },
+  declaration: 1,
 } as unknown as RegistrationReducerDataItem
 
 const flow = (commitStage?: 'complete' | 'failed') =>
@@ -151,7 +152,14 @@ describe('Transactions', () => {
         transactions: [
           {
             name: 'acceptTerms',
-            data: { name: NAME, commitment: committedCommitment(), terms: { kind, hash } },
+            data: {
+              name: NAME,
+              owner: OWNER,
+              commitment: committedCommitment(),
+              terms: { kind, hash },
+              intent: undefined,
+              declaration: 1,
+            },
           },
         ],
         autoClose: true,
@@ -188,6 +196,48 @@ describe('Transactions', () => {
       expect.objectContaining({ commitment: committedCommitment(), enabled: true }),
     )
   })
+
+  it('commits with the declaration of the pricing step', () => {
+    flow()
+    nameTerms('general', GENERAL_TERMS)
+    committed()
+    render(transactions())
+    expect(createTransactionFlow).toHaveBeenCalledWith(
+      `commit-${NAME}-${OWNER}`,
+      expect.objectContaining({
+        transactions: [
+          { name: 'commitName', data: expect.objectContaining({ declaration: 1 }) },
+        ],
+      }),
+    )
+  })
+
+  it.each([
+    ['without a commit', undefined, 'start-timer-button'],
+    ['with a commit on chain', 'complete', 'finish-button'],
+  ] as const)(
+    'waits for the declaration of a registration begun before it, %s',
+    async (_, commitStage, button) => {
+      flow(commitStage)
+      nameTerms('general', GENERAL_TERMS)
+      committed(GENERAL_TERMS)
+      const onDeclare = vi.fn()
+      render(
+        <Transactions
+          name={NAME}
+          registrationData={{ ...registrationData, declaration: undefined }}
+          callback={vi.fn()}
+          onStart={vi.fn()}
+          onDeclare={onDeclare}
+        />,
+      )
+      expect(createTransactionFlow).not.toHaveBeenCalled()
+      await waitFor(() => expect(screen.getByTestId(button)).toBeDisabled())
+      expect(screen.getByTestId('declaration-accept')).not.toBeChecked()
+      await userEvent.click(screen.getByTestId('declaration-accept'))
+      expect(onDeclare).toHaveBeenCalledWith(1)
+    },
+  )
 
   it('the registration from the allowance is simulated, then sent after the commit', async () => {
     flow('complete')
@@ -366,6 +416,7 @@ describe('Transactions', () => {
             name: 'acceptTerms',
             data: {
               name: NAME,
+              owner: TEMPORARY_OWNER,
               commitment: TEMPORARY_OWNER_COMMITMENT,
               terms: { kind: 'general', hash: NEW_GENERAL_TERMS },
               intent: {
@@ -374,6 +425,7 @@ describe('Transactions', () => {
                 deadline: expect.any(BigInt),
                 signature: `0x${'aa'.repeat(65)}`,
               },
+              declaration: 1,
             },
           },
         ],

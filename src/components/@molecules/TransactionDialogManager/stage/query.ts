@@ -2,6 +2,7 @@ import { QueryFunctionContext } from '@tanstack/react-query'
 import { CallParameters, getFeeHistory, SendTransactionReturnType } from '@wagmi/core'
 import { Dispatch } from 'react'
 import {
+  Address,
   BaseError,
   Hash,
   HttpRequestError,
@@ -198,11 +199,26 @@ type CreateTransactionRequestUnsafeParameters = {
 
 const ownerRefused = 'We cannot register a name to this address. Please contact support.'
 
+const undeclared = 'Confirm that the sanctions restrictions do not apply to you.'
+
 const uncheckedName = (name: string) =>
   `${name} could not be checked, and is checked again on the next block.`
 
+const checkDeclaredName = ({
+  name,
+  owner,
+  declaration,
+}: {
+  name: string
+  owner: Address
+  declaration?: number
+}) => {
+  if (!declaration) throw new Error(undeclared)
+  return checkName({ name, owner, declaration }).catch(() => undefined)
+}
+
 const requireAvailableName = async (client: ClientWithEns, data: TransactionData<'commitName'>) => {
-  const answer = await checkName(data).catch(() => undefined)
+  const answer = await checkDeclaredName(data)
   if (answer?.walletRefused) throw new Error(ownerRefused)
   if (answer?.unavailable === false) return
   const commitment = await getCommitment(client, makeCommitment(data))
@@ -210,8 +226,10 @@ const requireAvailableName = async (client: ClientWithEns, data: TransactionData
   throw new Error(answer ? `${data.name} is not available.` : uncheckedName(data.name))
 }
 
-const requireUnrefusedOwner = async (data: TransactionData<'registerName'>) => {
-  const answer = await checkName(data).catch(() => undefined)
+const requireUnrefusedOwner = async (
+  data: TransactionData<'registerName'> | TransactionData<'acceptTerms'>,
+) => {
+  const answer = await checkDeclaredName(data)
   if (!answer) throw new Error(uncheckedName(data.name))
   if (answer.walletRefused) throw new Error(ownerRefused)
 }
@@ -225,8 +243,10 @@ export const createTransactionRequestUnsafe = async ({
 }: CreateTransactionRequestUnsafeParameters) => {
   if (params.name === 'commitName')
     await requireAvailableName(client, params.data as TransactionData<'commitName'>)
-  else if (params.name === 'registerName')
-    await requireUnrefusedOwner(params.data as TransactionData<'registerName'>)
+  else if (params.name === 'registerName' || params.name === 'acceptTerms')
+    await requireUnrefusedOwner(
+      params.data as TransactionData<'registerName'> | TransactionData<'acceptTerms'>,
+    )
 
   const transactionRequest = await createTransactionRequest({
     name: params.name,

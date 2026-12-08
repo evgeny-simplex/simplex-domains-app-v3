@@ -230,6 +230,7 @@ describe('Pricing', () => {
       seconds: yearsToSeconds(2),
       durationType: 'years',
       started: false,
+      declaration: 1,
     } as RegistrationReducerDataItem,
     initiateMoonpayRegistrationMutation: {
       mutate: () => null,
@@ -286,6 +287,7 @@ describe('Pricing', () => {
         seconds: yearsToSeconds(3),
         durationType: 'date',
         started: false,
+        declaration: 1,
       } as RegistrationReducerDataItem,
     })
     render(<Pricing {...props} />)
@@ -367,8 +369,16 @@ describe('Pricing', () => {
     expect(retry).toHaveBeenCalledOnce()
   })
 
-  const expectNameCheck = (enabled: boolean, owner: string | undefined = '0x123') =>
-    expect(mockUseNameCheck).toHaveBeenLastCalledWith({ name: 'alicebob.simplex', owner, enabled })
+  const expectNameCheck = (
+    enabled: boolean,
+    { owner = '0x123', declaration = 1 }: { owner?: string | null; declaration?: number | null } = {},
+  ) =>
+    expect(mockUseNameCheck).toHaveBeenLastCalledWith({
+      name: 'alicebob.simplex',
+      owner: owner ?? undefined,
+      declaration: declaration ?? undefined,
+      enabled,
+    })
 
   it('should check the name once its terms are accepted', async () => {
     nameTerms('general')
@@ -382,8 +392,42 @@ describe('Pricing', () => {
     mockUseAccountSafely.mockReturnValue({ address: undefined })
     mockUseNameCheck.mockReturnValue({ status: 'unasked', retry: vi.fn() })
     render(<Pricing {...makeProps()} />)
-    expectNameCheck(false, undefined)
+    expectNameCheck(false, { owner: null })
     expect(screen.getByTestId('connect-button')).toBeInTheDocument()
+  })
+
+  it('should check the name and go next only once the declaration is ticked', async () => {
+    const props = makeProps({
+      linkRecords: undefined,
+      registrationData: {
+        seconds: yearsToSeconds(2),
+        durationType: 'years',
+        started: false,
+      } as RegistrationReducerDataItem,
+    })
+    render(<Pricing {...props} />)
+    expect(screen.getByTestId('declaration-accept')).not.toBeChecked()
+    expect(screen.getByText('sanctions restrictions')).toHaveAttribute(
+      'href',
+      'https://simplex.domains/#/restrictions',
+    )
+    expect(screen.getByText('sanctions restrictions')).toHaveAttribute('target', '_blank')
+    expectNameCheck(true, { declaration: null })
+    expect(screen.getByTestId('next-button')).toBeDisabled()
+    await userEvent.click(screen.getByTestId('declaration-accept'))
+    expectNameCheck(true)
+    await userEvent.click(screen.getByTestId('next-button'))
+    expect(props.callback).toHaveBeenCalledWith(expect.objectContaining({ declaration: 1 }))
+  })
+
+  it('should pass the declaration on with the allowance', async () => {
+    readAllowance(1000n * USD, { base: 100n * USD, premium: 0n })
+    const props = makeProps({ linkRecords: undefined })
+    render(<Pricing {...props} />)
+    await userEvent.click(screen.getByTestId('next-button'))
+    expect(props.callback).toHaveBeenCalledWith(
+      expect.objectContaining({ credit: { owner: '0x123' }, declaration: 1 }),
+    )
   })
 
   it('should check the owner that the allowance registers for', async () => {
@@ -392,7 +436,7 @@ describe('Pricing', () => {
     render(<Pricing {...makeProps({ linkRecords: undefined })} />)
     expectNameCheck(true)
     await userEvent.click(screen.getByTestId(`owner-${temporaryOwner}`))
-    expectNameCheck(true, temporaryOwner)
+    expectNameCheck(true, { owner: temporaryOwner })
   })
 
   it('should not check the name of a registration already begun', () => {
@@ -403,6 +447,7 @@ describe('Pricing', () => {
             seconds: yearsToSeconds(2),
             durationType: 'years',
             started: true,
+            declaration: 1,
           } as RegistrationReducerDataItem,
         })}
       />,
@@ -546,6 +591,7 @@ describe('Pricing', () => {
         seconds: yearsToSeconds(5),
         durationType: 'years',
         started: false,
+        declaration: 1,
         credit: { owner: '0x123' },
       } as RegistrationReducerDataItem,
     })
@@ -672,6 +718,7 @@ describe('Pricing', () => {
         seconds: yearsToSeconds(2),
         durationType: 'years',
         started: false,
+        declaration: 1,
         credit,
       } as RegistrationReducerDataItem,
     })
