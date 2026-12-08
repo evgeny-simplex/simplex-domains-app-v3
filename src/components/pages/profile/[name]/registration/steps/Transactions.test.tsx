@@ -118,6 +118,7 @@ const transactions = () => (
     registrationData={registrationData}
     callback={vi.fn()}
     onStart={vi.fn()}
+    onDeclare={vi.fn()}
   />
 )
 
@@ -227,6 +228,7 @@ describe('Transactions', () => {
           name={NAME}
           registrationData={{ ...registrationData, declaration: undefined }}
           callback={vi.fn()}
+          onCredit={vi.fn()}
           onStart={vi.fn()}
           onDeclare={onDeclare}
         />,
@@ -250,6 +252,7 @@ describe('Transactions', () => {
         registrationData={{ ...registrationData, credit }}
         callback={vi.fn()}
         onStart={vi.fn()}
+        onDeclare={vi.fn()}
       />,
     )
     expect(useSimulateRegistration).toHaveBeenCalledWith(expect.objectContaining({ credit }))
@@ -280,6 +283,7 @@ describe('Transactions', () => {
       callback={callback}
       onCredit={onCredit}
       onStart={vi.fn()}
+      onDeclare={vi.fn()}
     />
   )
 
@@ -440,6 +444,7 @@ describe('Transactions', () => {
       registrationData={{ ...registrationData, credit: { owner: OWNER } }}
       callback={vi.fn()}
       onStart={vi.fn()}
+      onDeclare={vi.fn()}
     />
   )
   const committedAgo = (commitAge?: number) =>

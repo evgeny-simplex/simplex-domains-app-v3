@@ -523,7 +523,7 @@ describe('TransactionStageModal', () => {
           'should show the error of %s that cannot be created over that of its last send',
           async (name) => {
             mockUseSendTransaction.mockReturnValue({
-              error: new Error('User rejected the request.'),
+              error: new Error('User rejected the request.') as any,
             })
             const failNow = await failsAgain({
               name,
