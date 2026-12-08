@@ -78,6 +78,27 @@ const RestrictionsLink = styled.a(
   `,
 )
 
+const DeclarationRow = styled.div(
+  ({ theme }) => css`
+    display: flex;
+    align-items: center;
+    gap: ${theme.space['3']};
+    width: 100%;
+  `,
+)
+
+const DeclarationText = styled.label(
+  ({ theme }) => css`
+    flex: 1;
+    color: ${theme.colors.textPrimary};
+    font-size: ${theme.fontSizes.body};
+    line-height: ${theme.lineHeights.body};
+    cursor: pointer;
+  `,
+)
+
+const DECLARATION_ID = 'sanctions-declaration'
+
 export const DeclarationCheck = ({
   declared,
   setDeclared,
@@ -85,24 +106,25 @@ export const DeclarationCheck = ({
   declared: boolean
   setDeclared: (declared: boolean) => void
 }) => (
-  <Checkbox
-    data-testid="declaration-accept"
-    label={
-      <>
-        I confirm that the{' '}
-        <RestrictionsLink
-          href={SANCTIONS_RESTRICTIONS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          sanctions restrictions
-        </RestrictionsLink>{' '}
-        do not apply to me.
-      </>
-    }
-    checked={declared}
-    onChange={(e) => setDeclared(e.target.checked)}
-  />
+  <DeclarationRow>
+    <div>
+      <Checkbox
+        id={DECLARATION_ID}
+        data-testid="declaration-accept"
+        label="I confirm that the sanctions restrictions do not apply to me."
+        hideLabel
+        checked={declared}
+        onChange={(e) => setDeclared(e.target.checked)}
+      />
+    </div>
+    <DeclarationText htmlFor={DECLARATION_ID}>
+      I confirm that the{' '}
+      <RestrictionsLink href={SANCTIONS_RESTRICTIONS_URL} target="_blank" rel="noopener noreferrer">
+        sanctions restrictions
+      </RestrictionsLink>{' '}
+      do not apply to me.
+    </DeclarationText>
+  </DeclarationRow>
 )
 
 const Content = styled.div(
