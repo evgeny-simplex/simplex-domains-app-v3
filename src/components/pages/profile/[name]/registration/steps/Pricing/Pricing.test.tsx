@@ -410,11 +410,6 @@ describe('Pricing', () => {
     })
     render(<Pricing {...props} />)
     expect(screen.getByTestId('declaration-accept')).not.toBeChecked()
-    expect(screen.getByText('sanctions')).toHaveAttribute(
-      'href',
-      'https://simplex.domains/#/restrictions',
-    )
-    expect(screen.getByText('sanctions')).toHaveAttribute('target', '_blank')
     expectNameCheck(true, { declaration: null })
     expect(screen.getByTestId('next-button')).toBeDisabled()
     await userEvent.click(screen.getByTestId('declaration-accept'))

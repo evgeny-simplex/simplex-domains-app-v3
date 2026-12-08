@@ -1,10 +1,13 @@
-import { render, screen, userEvent } from '@app/test-utils'
+import { render, screen, userEvent, waitFor } from '@app/test-utils'
 
+import { makeMockIntersectionObserver } from '@root/test/mock/makeMockIntersectionObserver'
 import { describe, expect, it, vi } from 'vitest'
 
 import { useNameTerms } from '@app/hooks/useNameTerms'
 
-import { NameTerms, TermsText } from './NameTerms'
+import { DeclarationCheck, NameTerms, TermsText } from './NameTerms'
+
+makeMockIntersectionObserver()
 
 const TERMS = `0x${'77'.repeat(32)}` as const
 const COMMIT = 'ab'.repeat(20)
@@ -88,5 +91,33 @@ describe('NameTerms', () => {
     )
     expect(screen.getByTestId('terms-load-failed')).toBeVisible()
     expect(screen.getByTestId('terms-retry')).toBeVisible()
+  })
+})
+
+describe('DeclarationCheck', () => {
+  it('declares with the box and its text', async () => {
+    const setDeclared = vi.fn()
+    render(<DeclarationCheck declared={false} setDeclared={setDeclared} />)
+    const text = screen.getByRole('button', { name: 'sanctions' }).parentElement!
+    expect(text).toHaveTextContent("I confirm that sanctions don't apply to me.")
+    await userEvent.click(text)
+    expect(setDeclared).toHaveBeenCalledWith(true)
+  })
+
+  it('shows the restrictions with their version from the word sanctions, leaving the box as it is', async () => {
+    const setDeclared = vi.fn()
+    render(<DeclarationCheck declared={false} setDeclared={setDeclared} />)
+    await userEvent.click(screen.getByRole('button', { name: 'sanctions' }))
+    const restrictions = await screen.findByTestId('sanctions-restrictions')
+    expect(screen.getByText('Sanctions restrictions')).toBeVisible()
+    expect(screen.getByText('Version 1')).toBeVisible()
+    expect(restrictions.querySelectorAll('li')).toHaveLength(5)
+    expect(restrictions).toHaveTextContent('Cuban government and Communist Party officials;')
+    expect(setDeclared).not.toHaveBeenCalled()
+    expect(screen.getByTestId('declaration-accept')).not.toBeChecked()
+    await userEvent.click(screen.getByTestId('close-icon'))
+    await waitFor(() =>
+      expect(screen.queryByTestId('sanctions-restrictions')).not.toBeInTheDocument(),
+    )
   })
 })

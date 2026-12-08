@@ -1,12 +1,12 @@
 import Markdown from 'markdown-to-jsx'
-import type { ComponentPropsWithoutRef } from 'react'
+import { ComponentPropsWithoutRef, useEffect, useRef, useState } from 'react'
 import styled, { css } from 'styled-components'
 import { match, P } from 'ts-pattern'
 
-import { Button, Checkbox, CheckboxRow, Helper, Typography } from '@ensdomains/thorin'
+import { Button, Checkbox, CheckboxRow, Dialog, Helper, Typography } from '@ensdomains/thorin'
 
 import { Outlink } from '@app/components/Outlink'
-import { SANCTIONS_RESTRICTIONS_URL } from '@app/constants/simplex'
+import { SANCTIONS_DECLARATION_VERSION } from '@app/constants/simplex'
 import { useNameTerms } from '@app/hooks/useNameTerms'
 import { useTermsAcceptance } from '@app/hooks/useTermsAcceptance'
 
@@ -72,10 +72,58 @@ const TermsBox = styled.div(
   `,
 )
 
-const RestrictionsLink = styled.a(
+const RestrictionsButton = styled.button(
   ({ theme }) => css`
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
     color: ${theme.colors.accent};
+    cursor: pointer;
   `,
+)
+
+const RestrictedList = styled.ul(
+  ({ theme }) => css`
+    list-style: disc;
+    padding-left: ${theme.space['5']};
+    color: ${theme.colors.textPrimary};
+    font-size: ${theme.fontSizes.body};
+    line-height: ${theme.lineHeights.body};
+    li + li {
+      margin-top: ${theme.space['1.5']};
+    }
+  `,
+)
+
+const RESTRICTED = [
+  'anyone located in North Korea, Crimea (including Sevastopol), or the Donetsk or Luhansk regions of Ukraine;',
+  'Russian and Belarusian nationals and residents, unless they are also Swiss, EEA or UK nationals or hold a Swiss, EEA or UK residence permit;',
+  'anyone buying or registering a name for the government of Iran, Cuba, North Korea, Russia or Belarus, or for the Cuban Communist Party;',
+  'Cuban government and Communist Party officials;',
+  'anyone on a sanctions list, or buying or registering a name for someone who is.',
+]
+
+const SanctionsRestrictions = ({ open, onClose }: { open: boolean; onClose: () => void }) => (
+  <Dialog variant="blank" open={open} onDismiss={onClose}>
+    <Dialog.CloseButton onClick={onClose} />
+    <Dialog.Heading
+      title="Sanctions restrictions"
+      subtitle={`Version ${SANCTIONS_DECLARATION_VERSION}`}
+    />
+    <Dialog.Content data-testid="sanctions-restrictions">
+      <Typography>
+        You confirm that these restrictions do not apply to you by ticking the box when you buy or
+        register a name.
+      </Typography>
+      <Typography>SimpleX names cannot be bought or registered by:</Typography>
+      <RestrictedList>
+        {RESTRICTED.map((text) => (
+          <li key={text}>{text}</li>
+        ))}
+      </RestrictedList>
+    </Dialog.Content>
+  </Dialog>
 )
 
 const DeclarationRow = styled.div(
@@ -97,35 +145,47 @@ const DeclarationText = styled.label(
   `,
 )
 
-const DECLARATION_ID = 'sanctions-declaration'
-
 export const DeclarationCheck = ({
   declared,
   setDeclared,
 }: {
   declared: boolean
   setDeclared: (declared: boolean) => void
-}) => (
-  <DeclarationRow>
-    <div>
-      <Checkbox
-        id={DECLARATION_ID}
-        data-testid="declaration-accept"
-        label="I confirm that sanctions do not apply to me."
-        hideLabel
-        checked={declared}
-        onChange={(e) => setDeclared(e.target.checked)}
-      />
-    </div>
-    <DeclarationText htmlFor={DECLARATION_ID}>
-      I confirm that{' '}
-      <RestrictionsLink href={SANCTIONS_RESTRICTIONS_URL} target="_blank" rel="noopener noreferrer">
-        sanctions
-      </RestrictionsLink>{' '}
-      do not apply to me.
-    </DeclarationText>
-  </DeclarationRow>
-)
+}) => {
+  const [restrictionsOpen, setRestrictionsOpen] = useState(false)
+  const box = useRef<HTMLInputElement>(null)
+  const [boxId, setBoxId] = useState<string>()
+  useEffect(() => setBoxId(box.current?.id), [])
+  return (
+    <DeclarationRow>
+      <div>
+        <Checkbox
+          ref={box}
+          data-testid="declaration-accept"
+          label="I confirm that sanctions don't apply to me."
+          hideLabel
+          checked={declared}
+          onChange={(e) => setDeclared(e.target.checked)}
+        />
+      </div>
+      <DeclarationText htmlFor={boxId}>
+        I confirm that{' '}
+        <RestrictionsButton
+          type="button"
+          data-testid="sanctions-restrictions-button"
+          onClick={(e) => {
+            e.preventDefault()
+            setRestrictionsOpen(true)
+          }}
+        >
+          sanctions
+        </RestrictionsButton>{' '}
+        don&apos;t apply to me.
+      </DeclarationText>
+      <SanctionsRestrictions open={restrictionsOpen} onClose={() => setRestrictionsOpen(false)} />
+    </DeclarationRow>
+  )
+}
 
 const Content = styled.div(
   ({ theme }) => css`

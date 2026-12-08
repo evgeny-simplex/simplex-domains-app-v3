@@ -238,6 +238,21 @@ test('registration of an owner listed after the commit', async ({ page, app }) =
   expect(await expiryOf('freshname')).toBe(0n)
 })
 
+test('the sanctions restrictions shown from the declaration', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await expect(page.getByTestId('terms-text')).toContainText(TERMS_TITLE)
+  await networkFeeEstimated(page)
+  await page.getByTestId('sanctions-restrictions-button').click()
+  await expect(page.getByTestId('sanctions-restrictions')).toContainText(
+    'Cuban government and Communist Party officials;',
+  )
+  await matchDialog(page, 'sanctions-restrictions')
+  await page.getByTestId('close-icon').click()
+  await expect(page.getByTestId('sanctions-restrictions')).toBeHidden()
+  await expect(page.getByTestId('declaration-accept')).not.toBeChecked()
+})
+
 test('pricing while public sales are closed', async ({ page, app }) => {
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await expect(page.getByTestId('public-sales-closed')).toContainText(

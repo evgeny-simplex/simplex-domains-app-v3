@@ -196,7 +196,7 @@ describe('createTransactionRequestQueryFn', () => {
       mockGetCommitment.mockResolvedValue({ timestamp: 1n, isExpired: false })
       const { data, error } = await createRequest(name, {}, REGISTRATION)
       expect(data).toBeNull()
-      expect(error?.message).toBe('Confirm that sanctions do not apply to you.')
+      expect(error?.message).toBe("Confirm that sanctions don't apply to you.")
       expect(mockCheckName).not.toHaveBeenCalled()
     },
   )
