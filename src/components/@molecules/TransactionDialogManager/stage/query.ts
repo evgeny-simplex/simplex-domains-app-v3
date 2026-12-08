@@ -20,7 +20,7 @@ import { getCommitment } from '@app/hooks/registration/utils/getCommitment'
 import { CacheBust, TransactionStatus } from '@app/hooks/transactions/transactionStore'
 import { useAddRecentTransaction } from '@app/hooks/transactions/useAddRecentTransaction'
 import { useIsSafeApp } from '@app/hooks/useIsSafeApp'
-import { isNameUnavailable } from '@app/hooks/useNameCheck'
+import { checkName } from '@app/hooks/useNameCheck'
 import {
   createTransactionRequest,
   TransactionData,
@@ -196,16 +196,24 @@ type CreateTransactionRequestUnsafeParameters = {
   connections: any
 }
 
+const ownerRefused = 'We cannot register a name to this address. Please contact support.'
+
+const uncheckedName = (name: string) =>
+  `${name} could not be checked, and is checked again on the next block.`
+
 const requireAvailableName = async (client: ClientWithEns, data: TransactionData<'commitName'>) => {
-  const unavailable = await isNameUnavailable(data.name).catch(() => undefined)
-  if (unavailable === false) return
+  const answer = await checkName(data).catch(() => undefined)
+  if (answer?.walletRefused) throw new Error(ownerRefused)
+  if (answer?.unavailable === false) return
   const commitment = await getCommitment(client, makeCommitment(data))
   if (commitment && !commitment.isExpired) return
-  throw new Error(
-    unavailable
-      ? `${data.name} is not available.`
-      : `${data.name} could not be checked, and is checked again on the next block.`,
-  )
+  throw new Error(answer ? `${data.name} is not available.` : uncheckedName(data.name))
+}
+
+const requireUnrefusedOwner = async (data: TransactionData<'registerName'>) => {
+  const answer = await checkName(data).catch(() => undefined)
+  if (!answer) throw new Error(uncheckedName(data.name))
+  if (answer.walletRefused) throw new Error(ownerRefused)
 }
 
 export const createTransactionRequestUnsafe = async ({
@@ -217,6 +225,8 @@ export const createTransactionRequestUnsafe = async ({
 }: CreateTransactionRequestUnsafeParameters) => {
   if (params.name === 'commitName')
     await requireAvailableName(client, params.data as TransactionData<'commitName'>)
+  else if (params.name === 'registerName')
+    await requireUnrefusedOwner(params.data as TransactionData<'registerName'>)
 
   const transactionRequest = await createTransactionRequest({
     name: params.name,

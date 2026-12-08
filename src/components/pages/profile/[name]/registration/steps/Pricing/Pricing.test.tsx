@@ -328,6 +328,23 @@ describe('Pricing', () => {
     expect(props.callback).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['ETH', 0n],
+    ['the allowance', 1000n * USD],
+  ])('should refuse a listed owner with %s, without a way on', (_, allowance) => {
+    readAllowance(allowance, { base: 100n * USD, premium: 0n })
+    mockUseNameCheck.mockReturnValue({ status: 'walletRefused', retry: vi.fn() })
+    const props = makeProps()
+    render(<Pricing {...props} />)
+    connect(false)
+    expect(screen.getByTestId('wallet-refused')).toHaveTextContent(
+      'steps.pricing.walletRefused.title',
+    )
+    expect(screen.queryByTestId('name-unavailable')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('next-button')).not.toBeInTheDocument()
+    expect(props.callback).not.toHaveBeenCalled()
+  })
+
   it('should wait for the name check before going next by itself', () => {
     mockUseNameCheck.mockReturnValue({ status: 'loading', retry: vi.fn() })
     const props = makeProps()
@@ -350,8 +367,8 @@ describe('Pricing', () => {
     expect(retry).toHaveBeenCalledOnce()
   })
 
-  const expectNameCheck = (enabled: boolean) =>
-    expect(mockUseNameCheck).toHaveBeenLastCalledWith({ name: 'alicebob.simplex', enabled })
+  const expectNameCheck = (enabled: boolean, owner: string | undefined = '0x123') =>
+    expect(mockUseNameCheck).toHaveBeenLastCalledWith({ name: 'alicebob.simplex', owner, enabled })
 
   it('should check the name once its terms are accepted', async () => {
     nameTerms('general')
@@ -365,8 +382,17 @@ describe('Pricing', () => {
     mockUseAccountSafely.mockReturnValue({ address: undefined })
     mockUseNameCheck.mockReturnValue({ status: 'unasked', retry: vi.fn() })
     render(<Pricing {...makeProps()} />)
-    expectNameCheck(false)
+    expectNameCheck(false, undefined)
     expect(screen.getByTestId('connect-button')).toBeInTheDocument()
+  })
+
+  it('should check the owner that the allowance registers for', async () => {
+    mockUseAccountSafely.mockReturnValue({ address: '0x123', addresses: ['0x123', temporaryOwner] })
+    readAllowance(1000n * USD, { base: 100n * USD, premium: 0n })
+    render(<Pricing {...makeProps({ linkRecords: undefined })} />)
+    expectNameCheck(true)
+    await userEvent.click(screen.getByTestId(`owner-${temporaryOwner}`))
+    expectNameCheck(true, temporaryOwner)
   })
 
   it('should not check the name of a registration already begun', () => {

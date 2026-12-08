@@ -500,34 +500,42 @@ describe('TransactionStageModal', () => {
             await waitFor(() => expect(screen.getByText('HTTP request failed.')).toBeVisible())
           }
         }
-        it('should disable try again of a commit, while it is created and with its error', async () => {
-          const commit = {
-            name: 'commitName',
-            data: { name: 'alicebakery.simplex' },
-            ...failed,
-          } as unknown as GenericTransaction
-          const failNow = await failsAgain(commit)
-          expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled()
-          await failNow()
-          expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled()
-          expect(
-            screen
-              .getByText('HTTP request failed.')
-              .compareDocumentPosition(screen.getByText('transaction.viewEtherscan')),
-          ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-        })
-        it('should show the error of a commit that cannot be created over that of its last send', async () => {
-          mockUseSendTransaction.mockReturnValue({ error: new Error('User rejected the request.') })
-          const failNow = await failsAgain({
-            name: 'commitName',
-            data: { name: 'alicebakery.simplex' },
-            ...failed,
-          } as unknown as GenericTransaction)
-          expect(screen.getByText('User rejected the request.')).toBeVisible()
-          await failNow()
-          expect(screen.queryByText('User rejected the request.')).not.toBeInTheDocument()
-          mockUseSendTransaction.mockReturnValue({})
-        })
+        it.each(['commitName', 'registerName'])(
+          'should disable try again of %s, while it is created and with its error',
+          async (name) => {
+            const registration = {
+              name,
+              data: { name: 'alicebakery.simplex' },
+              ...failed,
+            } as unknown as GenericTransaction
+            const failNow = await failsAgain(registration)
+            expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled()
+            await failNow()
+            expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled()
+            expect(
+              screen
+                .getByText('HTTP request failed.')
+                .compareDocumentPosition(screen.getByText('transaction.viewEtherscan')),
+            ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+          },
+        )
+        it.each(['commitName', 'registerName'])(
+          'should show the error of %s that cannot be created over that of its last send',
+          async (name) => {
+            mockUseSendTransaction.mockReturnValue({
+              error: new Error('User rejected the request.'),
+            })
+            const failNow = await failsAgain({
+              name,
+              data: { name: 'alicebakery.simplex' },
+              ...failed,
+            } as unknown as GenericTransaction)
+            expect(screen.getByText('User rejected the request.')).toBeVisible()
+            await failNow()
+            expect(screen.queryByText('User rejected the request.')).not.toBeInTheDocument()
+            mockUseSendTransaction.mockReturnValue({})
+          },
+        )
         it('should leave try again of another transaction enabled', async () => {
           const failNow = await failsAgain({ ...mockTransaction, ...failed })
           expect(screen.getByTestId('transaction-modal-failed-button')).toBeEnabled()

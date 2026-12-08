@@ -80,7 +80,7 @@ const serveExternal = async (route: Route) => {
   if (isRpc(url)) return route.fulfill({ response: await route.fetch({ url: RPC_URL }) })
   if (request.url() === NAME_CHECK)
     return route.fulfill({
-      json: { unavailable: request.postDataJSON().label === UNAVAILABLE_LABEL },
+      json: { unavailable: request.postDataJSON().label === UNAVAILABLE_LABEL, walletRefused: false },
     })
   if (`${url.origin}${url.pathname}` === DNS_OVER_HTTPS)
     return route.fulfill({

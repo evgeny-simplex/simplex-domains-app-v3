@@ -32,6 +32,10 @@
         "subtitle": "Search for another name."
       },
       "checkFailed": "The name could not be checked.",
+      "walletRefused": {
+        "title": "We cannot register a name to this address.",
+        "subtitle": "Please contact support."
+      },
       "multipleYearsMessage": "Extending for multiple years will save money on network costs by avoiding yearly transactions.",
       "primaryName": "Use as primary name",
       "primaryNameMessage": "This links your address to this name, allowing dApps to display it as your profile when connected to them. You can only have one primary name per address.",

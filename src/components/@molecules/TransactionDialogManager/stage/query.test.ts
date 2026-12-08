@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeCommitment } from '@ensdomains/ensjs/utils'
 
 import { getCommitment } from '@app/hooks/registration/utils/getCommitment'
-import { isNameUnavailable } from '@app/hooks/useNameCheck'
+import { checkName } from '@app/hooks/useNameCheck'
 import { createTransactionRequest, TransactionName } from '@app/transaction-flow/transaction'
 import { ConfigWithEns, ConnectorClientWithEns } from '@app/types'
 import { createAccessList } from '@app/utils/query/createAccessList'
@@ -47,8 +47,16 @@ const REGISTRATION = {
   resolverAddress: zeroAddress,
 } as const
 
+const OWNER_REFUSED = 'We cannot register a name to this address. Please contact support.'
+const UNCHECKED =
+  'alicebakery.simplex could not be checked, and is checked again on the next block.'
+
 describe('createTransactionRequestQueryFn', () => {
-  const mockIsNameUnavailable = vi.mocked(isNameUnavailable)
+  const mockCheckName = vi.mocked(checkName)
+  const answered = (unavailable: boolean, walletRefused = false) =>
+    mockCheckName.mockResolvedValue({ unavailable, walletRefused })
+  const unanswered = (e: Error = new TypeError('Failed to fetch')) =>
+    mockCheckName.mockRejectedValue(e)
   const mockGetCommitment = vi.mocked(getCommitment)
   const mockCreateTransactionRequest = vi.mocked(createTransactionRequest)
 
@@ -75,22 +83,21 @@ describe('createTransactionRequestQueryFn', () => {
     vi.mocked(prepareTransactionRequest).mockResolvedValue({ to: CONTROLLER, gas: 1n } as never)
   })
 
-  it('should create the commit of a name that is available', async () => {
-    mockIsNameUnavailable.mockResolvedValue(false)
+  it('should create the commit of a name that is available to its owner', async () => {
+    answered(false)
     expect(await createRequest('commitName')).toMatchObject({
       data: { to: CONTROLLER, gas: 1n },
       error: null,
     })
-    expect(mockIsNameUnavailable).toHaveBeenCalledWith('alicebakery.simplex')
+    expect(mockCheckName).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'alicebakery.simplex', owner: ACCOUNT }),
+    )
     expect(mockGetCommitment).not.toHaveBeenCalled()
   })
 
   it.each([
-    ['became unavailable', () => mockIsNameUnavailable.mockResolvedValue(true)],
-    [
-      'could not be checked',
-      () => mockIsNameUnavailable.mockRejectedValue(new TypeError('Failed to fetch')),
-    ],
+    ['became unavailable', () => answered(true)],
+    ['could not be checked', () => unanswered()],
   ])('should create the commit, already on chain, of a name that %s', async (_, setAnswer) => {
     setAnswer()
     const client = {}
@@ -105,7 +112,7 @@ describe('createTransactionRequestQueryFn', () => {
   })
 
   it('should create no commit of an unavailable name whose earlier commit expired', async () => {
-    mockIsNameUnavailable.mockResolvedValue(true)
+    answered(true)
     mockGetCommitment.mockResolvedValue({ timestamp: 1n, isExpired: true })
     expect((await createRequest('commitName')).error?.message).toBe(
       'alicebakery.simplex is not available.',
@@ -113,14 +120,11 @@ describe('createTransactionRequestQueryFn', () => {
   })
 
   it.each([
-    ['of an unavailable name', () => mockIsNameUnavailable.mockResolvedValue(true)],
-    [
-      'of a name that could not be checked',
-      () => mockIsNameUnavailable.mockRejectedValue(new TypeError('Failed to fetch')),
-    ],
+    ['of an unavailable name', () => answered(true)],
+    ['of a name that could not be checked', () => unanswered()],
     [
       'of a name whose check failed as a request to the node would',
-      () => mockIsNameUnavailable.mockRejectedValue(new HttpRequestError({ url: '' })),
+      () => unanswered(new HttpRequestError({ url: '' })),
     ],
   ])('should create no commit %s that is not on chain', async (_, setAnswer) => {
     setAnswer()
@@ -133,14 +137,51 @@ describe('createTransactionRequestQueryFn', () => {
   })
 
   it('should name the unavailable name', async () => {
-    mockIsNameUnavailable.mockResolvedValue(true)
+    answered(true)
     expect((await createRequest('commitName')).error?.message).toBe(
       'alicebakery.simplex is not available.',
     )
   })
 
   it.each([
-    'registerName',
+    ['a free name', false],
+    ['an unavailable name', true],
+  ])(
+    'should create no commit of %s to a refused owner, also with the commit on chain',
+    async (_, unavailable) => {
+      answered(unavailable, true)
+      mockGetCommitment.mockResolvedValue({ timestamp: 1n, isExpired: false })
+      const { data, error } = await createRequest('commitName')
+      expect(data).toBeNull()
+      expect(error?.message).toBe(OWNER_REFUSED)
+      expect(mockCreateTransactionRequest).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each([
+    ['available', false],
+    ['unavailable since its commit', true],
+  ])('should create the register of a name %s to an owner not refused', async (_, unavailable) => {
+    answered(unavailable)
+    expect((await createRequest('registerName')).data).not.toBeNull()
+    expect(mockCheckName).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'alicebakery.simplex', owner: ACCOUNT }),
+    )
+    expect(mockGetCommitment).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['to a refused owner', () => answered(false, true), OWNER_REFUSED],
+    ['that could not be checked', () => unanswered(), UNCHECKED],
+  ])('should create no register %s', async (_, setAnswer, message) => {
+    setAnswer()
+    const { data, error } = await createRequest('registerName')
+    expect(data).toBeNull()
+    expect(error?.message).toBe(message)
+    expect(mockCreateTransactionRequest).not.toHaveBeenCalled()
+  })
+
+  it.each([
     'extendNames',
     'offerName',
     'claimName',
@@ -149,7 +190,7 @@ describe('createTransactionRequestQueryFn', () => {
     'updateProfileRecords',
   ] as const)('should create %s without a check', async (name) => {
     expect((await createRequest(name)).data).not.toBeNull()
-    expect(mockIsNameUnavailable).not.toHaveBeenCalled()
+    expect(mockCheckName).not.toHaveBeenCalled()
   })
 })
 

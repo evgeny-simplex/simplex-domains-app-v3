@@ -1,5 +1,7 @@
 import { QueryFunctionContext, queryOptions } from '@tanstack/react-query'
+import { Address } from 'viem'
 
+import { SANCTIONS_DECLARATION_VERSION } from '@app/constants/simplex'
 import { CreateQueryKey } from '@app/types'
 import { useQuery } from '@app/utils/query/useQuery'
 
@@ -8,44 +10,67 @@ import { useQueryOptions } from './useQueryOptions'
 const ANSWER_TIME_LIMIT = 10_000
 const ANSWER_KEPT = 5 * 60_000
 
-const availableUntil = new Map<string, number>()
+type NameCheckAnswer = { unavailable: boolean; walletRefused: boolean }
 
-const askNamesService = async (service: string, label: string) => {
+const clearedAnswer: NameCheckAnswer = { unavailable: false, walletRefused: false }
+
+const isCleared = ({ unavailable, walletRefused }: NameCheckAnswer) =>
+  !unavailable && !walletRefused
+
+const clearedUntil = new Map<string, number>()
+
+const askNamesService = async (
+  service: string,
+  label: string,
+  owner: Address,
+): Promise<NameCheckAnswer> => {
   const controller = new AbortController()
   const limit = setTimeout(() => controller.abort(), ANSWER_TIME_LIMIT)
   try {
     const response = await fetch(`${service}/api/name/check`, {
       method: 'POST',
-      body: JSON.stringify({ label }),
+      body: JSON.stringify({ label, wallet: owner, declaration: SANCTIONS_DECLARATION_VERSION }),
       redirect: 'error',
       signal: controller.signal,
     })
     if (response.status !== 200) throw new Error(`name check status ${response.status}`)
-    const { unavailable } = await response.json()
-    if (typeof unavailable !== 'boolean') throw new Error('name check without an answer')
-    return unavailable
+    const { unavailable, walletRefused } = await response.json()
+    if (typeof unavailable !== 'boolean' || typeof walletRefused !== 'boolean')
+      throw new Error('name check without an answer')
+    return { unavailable, walletRefused }
   } finally {
     clearTimeout(limit)
   }
 }
 
-export const isNameUnavailable = async (name: string) => {
+export const checkName = async ({ name, owner }: { name: string; owner: Address }) => {
   const service = process.env.NEXT_PUBLIC_NAMES_SERVICE_URL
-  if (!service) return false
+  if (!service) return clearedAnswer
   const label = name.split('.')[0]
-  if (Date.now() < (availableUntil.get(label) ?? 0)) return false
-  const unavailable = await askNamesService(service, label)
-  if (!unavailable) availableUntil.set(label, Date.now() + ANSWER_KEPT)
-  return unavailable
+  const key = `${label} ${owner.toLowerCase()}`
+  if (Date.now() < (clearedUntil.get(key) ?? 0)) return clearedAnswer
+  const answer = await askNamesService(service, label, owner)
+  if (isCleared(answer)) clearedUntil.set(key, Date.now() + ANSWER_KEPT)
+  return answer
 }
 
-type NameCheckQueryKey = CreateQueryKey<{ name: string }, 'isNameUnavailable', 'independent'>
+type NameCheckQueryKey = CreateQueryKey<
+  { name: string; owner: Address | undefined },
+  'checkName',
+  'independent'
+>
 
-const isNameUnavailableQueryFn = ({
-  queryKey: [{ name }],
-}: QueryFunctionContext<NameCheckQueryKey>) => isNameUnavailable(name)
+const checkNameQueryFn = ({
+  queryKey: [{ name, owner }],
+}: QueryFunctionContext<NameCheckQueryKey>) => checkName({ name, owner: owner! })
 
-type NameCheckStatus = 'unasked' | 'loading' | 'error' | 'unavailable' | 'available'
+type NameCheckStatus =
+  | 'unasked'
+  | 'loading'
+  | 'error'
+  | 'walletRefused'
+  | 'unavailable'
+  | 'available'
 
 const getNameCheckStatus = ({
   enabled,
@@ -54,7 +79,7 @@ const getNameCheckStatus = ({
   isError,
 }: {
   enabled: boolean
-  data?: boolean
+  data?: NameCheckAnswer
   isFetching: boolean
   isError: boolean
 }): NameCheckStatus => {
@@ -62,29 +87,39 @@ const getNameCheckStatus = ({
   if (isFetching) return 'loading'
   if (isError) return 'error'
   if (data === undefined) return 'loading'
-  return data ? 'unavailable' : 'available'
+  if (data.walletRefused) return 'walletRefused'
+  return data.unavailable ? 'unavailable' : 'available'
 }
 
-export const useNameCheck = ({ name, enabled }: { name: string; enabled: boolean }) => {
+export const useNameCheck = ({
+  name,
+  owner,
+  enabled,
+}: {
+  name: string
+  owner?: Address
+  enabled: boolean
+}) => {
+  const asked = enabled && !!owner
   const initialOptions = useQueryOptions({
-    params: { name },
-    functionName: 'isNameUnavailable',
+    params: { name, owner },
+    functionName: 'checkName',
     queryDependencyType: 'independent',
-    queryFn: isNameUnavailableQueryFn,
+    queryFn: checkNameQueryFn,
   })
   const check = useQuery(
     queryOptions({
       queryKey: initialOptions.queryKey,
       queryFn: initialOptions.queryFn,
-      enabled,
+      enabled: asked,
       retry: false,
       refetchOnWindowFocus: false,
-      refetchInterval: ({ state }) => (state.data ? ANSWER_KEPT : false),
+      refetchInterval: ({ state }) => (state.data && !isCleared(state.data) ? ANSWER_KEPT : false),
       gcTime: 0,
     }),
   )
   return {
-    status: getNameCheckStatus({ enabled, ...check }),
+    status: getNameCheckStatus({ enabled: asked, ...check }),
     retry: () => {
       check.refetch()
     },

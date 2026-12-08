@@ -493,16 +493,16 @@ export const TransactionStageModal = ({
     enabled: !!transaction && !!transaction.hash && transactionStatus === 'failed',
   })
 
-  const isCommit = transaction.name === 'commitName'
+  const isRegistration = transaction.name === 'commitName' || transaction.name === 'registerName'
 
   const preTransactionError = useMemo(
     () =>
       getPreTransactionError({
         stage,
-        transactionError: isCommit && requestError ? null : transactionError,
+        transactionError: isRegistration && requestError ? null : transactionError,
         requestError,
       }),
-    [stage, isCommit, transactionError, requestError],
+    [stage, isRegistration, transactionError, requestError],
   )
 
   const FilledDisplayItems = useMemo(
@@ -569,7 +569,7 @@ export const TransactionStageModal = ({
             !canEnableTransactionRequest ||
             requestLoading ||
             !request ||
-            (isCommit && requestOutdated)
+            (isRegistration && requestOutdated)
           }
           colorStyle="redSecondary"
           data-testid="transaction-modal-failed-button"
@@ -627,7 +627,7 @@ export const TransactionStageModal = ({
     stage,
     stepCount,
     t,
-    isCommit,
+    isRegistration,
     transactionLoading,
     request,
     isTransactionRequestCachedData,
@@ -644,7 +644,7 @@ export const TransactionStageModal = ({
         {attemptedTransactionError && (
           <Helper alert="error">{t(attemptedTransactionError.message)}</Helper>
         )}
-        {isCommit && PreTransactionError}
+        {isRegistration && PreTransactionError}
         {FilledDisplayItems}
         {HelperContent}
         {transaction.hash && (
@@ -652,7 +652,7 @@ export const TransactionStageModal = ({
             {t('transaction.viewEtherscan')}
           </Outlink>
         )}
-        {!isCommit && PreTransactionError}
+        {!isRegistration && PreTransactionError}
       </Dialog.Content>
       <Dialog.Footer
         currentStep={currentStep}

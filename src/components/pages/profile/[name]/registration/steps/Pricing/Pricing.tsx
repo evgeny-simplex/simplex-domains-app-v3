@@ -670,6 +670,7 @@ const Pricing = ({
       : undefined
   const nameCheck = useNameCheck({
     name,
+    owner: credit?.owner ?? address,
     enabled:
       !!address &&
       !registrationData.started &&
@@ -883,6 +884,13 @@ const Pricing = ({
           <Button data-testid="next-button" disabled loading>
             {t('action.next', { ns: 'common' })}
           </Button>
+        ) : nameCheck.status === 'walletRefused' ? (
+          <Helper alert="error" alignment="horizontal" data-testid="wallet-refused">
+            <div>
+              <Typography weight="bold">{t('steps.pricing.walletRefused.title')}</Typography>
+              <Typography>{t('steps.pricing.walletRefused.subtitle')}</Typography>
+            </div>
+          </Helper>
         ) : nameCheck.status === 'unavailable' ? (
           <Helper alert="error" alignment="horizontal" data-testid="name-unavailable">
             <div>

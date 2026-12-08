@@ -1,4 +1,4 @@
-import { type Page } from '@playwright/test'
+import { type Page, type Route } from '@playwright/test'
 import { isHex, zeroAddress } from 'viem'
 
 import {
@@ -160,7 +160,9 @@ test('registration of a name made unavailable before its commit', async ({ page,
   await acceptTerms(page)
   await page.getByTestId('next-button').click()
   await page.getByTestId('profile-submit-button').click()
-  await page.route(NAME_CHECK, (route) => route.fulfill({ json: { unavailable: true } }))
+  await page.route(NAME_CHECK, (route) =>
+    route.fulfill({ json: { unavailable: true, walletRefused: false } }),
+  )
   await advance(300n)
   await app.syncClock()
   await networkFeeEstimated(page)
@@ -168,6 +170,61 @@ test('registration of a name made unavailable before its commit', async ({ page,
   await expect(transactionDialog(page)).toContainText(`freshname.${TLD} is not available.`)
   await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
   await matchDialog(page, 'unavailable-commit')
+})
+
+const OWNER_REFUSED = 'We cannot register a name to this address. Please contact support.'
+
+const refuseOwner = (route: Route) =>
+  route.fulfill({ json: { unavailable: false, walletRefused: true } })
+
+test('registration to a listed owner', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await page.route(NAME_CHECK, refuseOwner)
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await expect(page.getByTestId('wallet-refused')).toContainText(
+    'We cannot register a name to this address.',
+  )
+  await expect(page.getByTestId('next-button')).toHaveCount(0)
+  await networkFeeEstimated(page)
+  await matchScreen(page, 'refused-pricing.png')
+})
+
+test('registration of an owner listed before the commit', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await page.getByTestId('next-button').click()
+  await page.getByTestId('profile-submit-button').click()
+  await page.route(NAME_CHECK, refuseOwner)
+  await advance(300n)
+  await app.syncClock()
+  await networkFeeEstimated(page)
+  await page.getByTestId('next-button').click()
+  await expect(transactionDialog(page)).toContainText(OWNER_REFUSED)
+  await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+  await matchDialog(page, 'refused-commit')
+})
+
+test('registration of an owner listed after the commit', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await page.getByTestId('next-button').click()
+  await page.getByTestId('profile-submit-button').click()
+  await networkFeeEstimated(page)
+  await page.getByTestId('next-button').click()
+  await completeRegistrationStep(page)
+  await expect(page.getByTestId('wait-button')).toBeVisible()
+  await page.route(NAME_CHECK, refuseOwner)
+  await advance(300n)
+  await app.syncClock()
+  await expect(page.getByTestId('finish-button')).toBeEnabled()
+  await page.getByTestId('finish-button').click()
+  await expect(transactionDialog(page)).toContainText(OWNER_REFUSED)
+  await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+  await matchDialog(page, 'refused-register', countdown(page))
+  expect(await holderOf('freshname')).toBe(zeroAddress)
 })
 
 test('pricing while public sales are closed', async ({ page, app }) => {
