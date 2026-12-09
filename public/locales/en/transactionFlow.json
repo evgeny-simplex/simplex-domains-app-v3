@@ -15,7 +15,7 @@
             "loadError": "NFT cannot be loaded",
             "noNFTs": "No NFTs found for this address.",
             "address": {
-              "owned": "In this wallet",
+              "owned": "Owned",
               "other": "Other"
             },
             "selected": {
@@ -271,8 +271,8 @@
       "ownershipWarning": {
         "title_one": "Your wallet does not control {{name}}",
         "title_other": "Your wallet does not control all these names",
-        "description_one": "Extending this name will extend its expiry for the address that controls it. This will not give your wallet control of it.",
-        "description_other": "Extending these names will extend their expiry for the addresses that control them. This will not give your wallet control of a name it does not control already."
+        "description_one": "Extending this name will extend the registration length for the address that controls it. This will not give your wallet control of it.",
+        "description_other": "Extending these names will extend the registration length for the addresses that control them. This will not give your wallet control of a name it does not control already."
       },
       "invoice": {
         "extension": "{{time}} extension",

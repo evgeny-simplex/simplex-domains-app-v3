@@ -26,7 +26,7 @@ test.describe('Import DNSSEC name', () => {
 
     await page.getByTestId('onchain-radio').click()
     await page.getByTestId('import-next-button').click()
-    await expect(page.getByTestId('import-heading')).toContainText('Verify Control')
+    await expect(page.getByTestId('import-heading')).toContainText('Verify Ownership')
     await expect(page.getByTestId('status-checker-message')).toContainText('No record found')
     await expect(page.getByTestId('import-next-button')).toBeDisabled()
   })
@@ -40,7 +40,7 @@ test.describe('Import DNSSEC name', () => {
 
     await page.getByTestId('offchain-radio').click()
     await page.getByTestId('import-next-button').click()
-    await expect(page.getByTestId('import-heading')).toContainText('Verify Control')
+    await expect(page.getByTestId('import-heading')).toContainText('Verify Ownership')
     await expect(page.getByTestId('status-checker-message')).toContainText('No record found')
     await expect(page.getByTestId('offchain-claim')).toBeDisabled()
   })
@@ -54,7 +54,7 @@ test.describe('Import DNSSEC name', () => {
 
     await page.getByTestId('onchain-radio').click()
     await page.getByTestId('import-next-button').click()
-    await expect(page.getByTestId('import-heading')).toContainText('Verify Control')
+    await expect(page.getByTestId('import-heading')).toContainText('Verify Ownership')
     await expect(page.getByTestId('status-checker-message')).toContainText('Invalid record found')
     await expect(page.getByTestId('import-next-button')).toBeDisabled()
   })

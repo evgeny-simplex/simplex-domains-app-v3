@@ -42,7 +42,7 @@ describe('DateSelection', () => {
     render(
       <DateSelection minSeconds={0} seconds={ONE_YEAR} setSeconds={() => {}} durationType="date" />,
     )
-    expect(screen.getByText('Name active for unit.years.1.')).toBeVisible()
+    expect(screen.getByText('unit.years.1 registration.')).toBeVisible()
   })
   it('should set back to one year when switching to a year toggle if previously was set to less', async () => {
     const { result } = renderHook(() => useState(ONE_YEAR))
@@ -74,7 +74,7 @@ describe('DateSelection', () => {
 
     rerender(<DateSelectionComponent />)
 
-    expect(screen.getByText('Name active for unit.months.1.')).toBeVisible()
+    expect(screen.getByText('unit.months.1 registration.')).toBeVisible()
 
     await userEvent.click(dateSelection)
 
@@ -86,7 +86,7 @@ describe('DateSelection', () => {
 
     rerender(<DateSelectionComponent />)
 
-    expect(screen.getByText('Name active for unit.years.1.')).toBeVisible()
+    expect(screen.getByText('unit.years.1 registration.')).toBeVisible()
   })
   it('should count years as 365 days and stop at the maximum', () => {
     const setSeconds = vi.fn()
@@ -99,7 +99,7 @@ describe('DateSelection', () => {
         durationType="years"
       />,
     )
-    expect(screen.getByText('Name active for unit.years.3.')).toBeVisible()
+    expect(screen.getByText('unit.years.3 registration.')).toBeVisible()
     expect(screen.getByTestId('plus-minus-control-plus')).toBeDisabled()
     expect(setSeconds.mock.calls).toEqual([[3 * ONE_YEAR]])
   })
