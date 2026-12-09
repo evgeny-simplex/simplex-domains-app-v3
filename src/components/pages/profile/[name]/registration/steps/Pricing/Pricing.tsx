@@ -26,7 +26,7 @@ import { Spacer } from '@app/components/@atoms/Spacer'
 import { ConnectButton } from '@app/components/@molecules/ConnectButton/ConnectButton'
 import { DateSelection } from '@app/components/@molecules/DateSelection/DateSelection'
 import { Card } from '@app/components/Card'
-import { DeclarationCheck, NameTerms } from '@app/components/NameTerms'
+import { NameTerms } from '@app/components/NameTerms'
 import { SocialProfileButton } from '@app/components/pages/profile/ProfileButton'
 import { SimplexInfoPanel } from '@app/components/SimplexInfoPanel'
 import { ProfileRecord } from '@app/constants/profileRecordOptions'
@@ -34,7 +34,6 @@ import {
   MAX_REGISTRATION_DURATION,
   MAX_SPONSORED_REGISTRATION_DURATION,
   MIN_REGISTRATION_DURATION,
-  SANCTIONS_DECLARATION_VERSION,
 } from '@app/constants/simplex'
 import { useAccountSafely } from '@app/hooks/account/useAccountSafely'
 import { useContractAddress } from '@app/hooks/chain/useContractAddress'
@@ -393,7 +392,6 @@ export type ActionButtonProps = {
   ethPrice?: bigint
   durationType: 'date' | 'years'
   terms?: Terms
-  declaration?: number
   autoNext?: boolean
 }
 
@@ -497,7 +495,6 @@ export const ActionButton = (props: ActionButtonProps) => {
         ethPrice,
         durationType,
         terms,
-        declaration,
         callback,
         autoNext,
       }) => {
@@ -510,7 +507,6 @@ export const ActionButton = (props: ActionButtonProps) => {
             ethPrice,
             durationType,
             terms,
-            declaration,
           })
         return autoNext && paymentMethodChoice ? (
           <AutoNextButton onNext={onNext} />
@@ -672,14 +668,9 @@ const Pricing = ({
         ? storedCredit
         : { owner }
       : undefined
-  const [declared, setDeclared] = useState(
-    registrationData.declaration === SANCTIONS_DECLARATION_VERSION,
-  )
-  const declaration = declared ? SANCTIONS_DECLARATION_VERSION : undefined
   const nameCheck = useNameCheck({
     name,
     owner: credit?.owner ?? address,
-    declaration,
     enabled:
       !!address &&
       !registrationData.started &&
@@ -816,7 +807,6 @@ const Pricing = ({
         <SocialProfileButton key={key} iconKey={key} normalisedKey={key} value={value!} />
       ))}
       {terms.required && <NameTerms terms={terms} acceptance={acceptance} />}
-      <DeclarationCheck declared={declared} setDeclared={setDeclared} />
       <DateSelection
         {...{ seconds, setSeconds, minSeconds, durationType }}
         maxSeconds={credit ? sponsoredHorizon : minSeconds}
@@ -890,10 +880,6 @@ const Pricing = ({
           <Button data-testid="next-button" disabled>
             {terms.text !== undefined ? 'Accept the terms to continue' : 'Terms unavailable'}
           </Button>
-        ) : !!address && !declared ? (
-          <Button data-testid="next-button" disabled>
-            Confirm the declaration to continue
-          </Button>
         ) : nameCheck.status === 'loading' ? (
           <Button data-testid="next-button" disabled loading>
             {t('action.next', { ns: 'common' })}
@@ -937,7 +923,6 @@ const Pricing = ({
                 durationType,
                 terms: acceptance.acceptedTerms,
                 credit,
-                declaration,
               })
             }
           />
@@ -958,7 +943,6 @@ const Pricing = ({
               ethPrice,
               durationType,
               terms: acceptance.acceptedTerms,
-              declaration,
               autoNext:
                 !!linkRecords &&
                 !terms.required &&

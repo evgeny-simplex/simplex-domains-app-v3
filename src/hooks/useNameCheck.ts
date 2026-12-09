@@ -18,19 +18,19 @@ const isCleared = ({ unavailable, walletRefused }: NameCheckAnswer) =>
 
 const clearedUntil = new Map<string, number>()
 
-type NameCheckRequest = { name: string; owner: Address; declaration: number }
+type NameCheckRequest = { name: string; owner: Address }
 
 const askNamesService = async (
   service: string,
   label: string,
-  { owner, declaration }: NameCheckRequest,
+  { owner }: NameCheckRequest,
 ): Promise<NameCheckAnswer> => {
   const controller = new AbortController()
   const limit = setTimeout(() => controller.abort(), ANSWER_TIME_LIMIT)
   try {
     const response = await fetch(`${service}/api/name/check`, {
       method: 'POST',
-      body: JSON.stringify({ label, wallet: owner, declaration }),
+      body: JSON.stringify({ label, wallet: owner }),
       redirect: 'error',
       signal: controller.signal,
     })
@@ -48,7 +48,7 @@ export const checkName = async (request: NameCheckRequest) => {
   const service = process.env.NEXT_PUBLIC_NAMES_SERVICE_URL
   if (!service) return clearedAnswer
   const label = request.name.split('.')[0]
-  const key = `${label} ${request.owner.toLowerCase()} ${request.declaration}`
+  const key = `${label} ${request.owner.toLowerCase()}`
   if (Date.now() < (clearedUntil.get(key) ?? 0)) return clearedAnswer
   const answer = await askNamesService(service, label, request)
   if (isCleared(answer)) clearedUntil.set(key, Date.now() + ANSWER_KEPT)
@@ -56,15 +56,14 @@ export const checkName = async (request: NameCheckRequest) => {
 }
 
 type NameCheckQueryKey = CreateQueryKey<
-  { name: string; owner: Address | undefined; declaration: number | undefined },
+  { name: string; owner: Address | undefined },
   'checkName',
   'independent'
 >
 
 const checkNameQueryFn = ({
-  queryKey: [{ name, owner, declaration }],
-}: QueryFunctionContext<NameCheckQueryKey>) =>
-  checkName({ name, owner: owner!, declaration: declaration! })
+  queryKey: [{ name, owner }],
+}: QueryFunctionContext<NameCheckQueryKey>) => checkName({ name, owner: owner! })
 
 type NameCheckStatus =
   | 'unasked'
@@ -96,17 +95,15 @@ const getNameCheckStatus = ({
 export const useNameCheck = ({
   name,
   owner,
-  declaration,
   enabled,
 }: {
   name: string
   owner?: Address
-  declaration?: number
   enabled: boolean
 }) => {
-  const asked = enabled && !!owner && !!declaration
+  const asked = enabled && !!owner
   const initialOptions = useQueryOptions({
-    params: { name, owner, declaration },
+    params: { name, owner },
     functionName: 'checkName',
     queryDependencyType: 'independent',
     queryFn: checkNameQueryFn,

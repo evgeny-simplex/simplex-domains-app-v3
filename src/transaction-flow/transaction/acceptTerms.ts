@@ -6,14 +6,7 @@ import { Transaction, TransactionDisplayItem, TransactionFunctionParameters } fr
 import { SignedIntent } from '@app/utils/snrcIntents'
 import { namePolicyTermsAbi, Terms } from '@app/utils/snrcNameTerms'
 
-type Data = {
-  name: string
-  owner: Address
-  commitment: Hex
-  terms: Terms
-  intent?: SignedIntent
-  declaration?: number
-}
+type Data = { name: string; owner: Address; commitment: Hex; terms: Terms; intent?: SignedIntent }
 
 const displayItems = (
   { name, intent }: Data,

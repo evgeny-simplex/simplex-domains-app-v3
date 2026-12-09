@@ -12,8 +12,7 @@ import MobileFullWidth from '@app/components/@atoms/MobileFullWidth'
 import { StatusDots } from '@app/components/@atoms/StatusDots/StatusDots'
 import { TextWithTooltip } from '@app/components/@atoms/TextWithTooltip/TextWithTooltip'
 import { Card } from '@app/components/Card'
-import { DeclarationCheck, NameTerms } from '@app/components/NameTerms'
-import { SANCTIONS_DECLARATION_VERSION } from '@app/constants/simplex'
+import { NameTerms } from '@app/components/NameTerms'
 import { useCheckRegistered } from '@app/hooks/registration/useCheckRegistered'
 import { useExistingCommitment } from '@app/hooks/registration/useExistingCommitment'
 import { useSimulateRegistration } from '@app/hooks/registration/useSimulateRegistration'
@@ -212,7 +211,6 @@ type Props = {
   registrationData: RegistrationReducerDataItem
   callback: (data: { back: boolean; resetSecret?: boolean }) => void
   onCredit: (credit: Credit) => void
-  onDeclare: (declaration: number) => void
   onStart: () => void
   fromLink?: boolean
 }
@@ -222,7 +220,6 @@ const Transactions = ({
   name,
   callback,
   onCredit,
-  onDeclare,
   onStart,
   fromLink,
 }: Props) => {
@@ -246,8 +243,7 @@ const Transactions = ({
   const acceptTermsTx = getLatestTransaction(acceptTermsKey)
   const [resetOpen, setResetOpen] = useState(false)
 
-  const { credit, declaration } = registrationData
-  const declared = declaration === SANCTIONS_DECLARATION_VERSION
+  const { credit } = registrationData
   const temporaryOwner = credit && credit.owner !== address ? credit : undefined
   const owner = credit?.owner ?? address!
   const registrationParams = useRegistrationParams({
@@ -417,7 +413,6 @@ const Transactions = ({
             ...registrationParams,
             terms: registrationData.terms,
             credit,
-            declaration,
           }),
         ],
         requiresManualCleanup: true,
@@ -428,7 +423,6 @@ const Transactions = ({
     [
       commitKey,
       createTransactionFlow,
-      declaration,
       fromLink,
       name,
       onStart,
@@ -444,7 +438,6 @@ const Transactions = ({
         createTransactionItem('registerName', {
           ...registrationParams,
           credit: registrationData.credit,
-          declaration,
         }),
       ],
       requiresManualCleanup: true,
@@ -462,7 +455,6 @@ const Transactions = ({
           commitment,
           terms: acceptedTerms,
           intent,
-          declaration,
         }),
       ],
       autoClose: true,
@@ -530,10 +522,10 @@ const Transactions = ({
   }
 
   useEffect(() => {
-    if (declared && !commitTx && allowanceCovers && !readsSigningState && !needsSignatures) {
+    if (!commitTx && allowanceCovers && !readsSigningState && !needsSignatures) {
       makeCommitNameFlow()
     }
-  }, [declared, commitTx, makeCommitNameFlow, allowanceCovers, readsSigningState, needsSignatures])
+  }, [commitTx, makeCommitNameFlow, allowanceCovers, readsSigningState, needsSignatures])
 
   useEffect(() => {
     if (registerTx?.stage === 'complete' || checkRegistered) {
@@ -684,14 +676,6 @@ const Transactions = ({
           .with('commitReady', 'commitFailed', () => t('steps.transactions.subheading.default'))
           .exhaustive()}
       </CenteredTypography>
-      {!declared && (
-        <DeclarationCheck
-          declared={false}
-          setDeclared={(checked) => {
-            if (checked) onDeclare(SANCTIONS_DECLARATION_VERSION)
-          }}
-        />
-      )}
       {needsTermsAcceptance && (
         <>
           <NameTerms terms={terms} acceptance={acceptance} />
@@ -699,7 +683,6 @@ const Transactions = ({
             <Button
               data-testid="accept-terms-button"
               disabled={
-                !declared ||
                 !acceptance.acceptedTerms ||
                 acceptTermsTx?.stage === 'sent' ||
                 committedTerms.isFetching ||
@@ -783,9 +766,7 @@ const Transactions = ({
               <MobileFullWidth>
                 <Button
                   data-testid="finish-button"
-                  disabled={
-                    !declared || needsTermsAcceptance || terms.isLoading || committedTerms.isLoading
-                  }
+                  disabled={needsTermsAcceptance || terms.isLoading || committedTerms.isLoading}
                   onClick={!registerTx ? makeRegisterNameFlow : showRegisterTransaction}
                 >
                   {t('steps.transactions.completeRegistration')}
@@ -852,9 +833,7 @@ const Transactions = ({
               <MobileFullWidth>
                 <Button
                   data-testid="start-timer-button"
-                  disabled={
-                    !declared || !allowanceCovers || readsSigningState || ownerSignatures.isPending
-                  }
+                  disabled={!allowanceCovers || readsSigningState || ownerSignatures.isPending}
                   loading={ownerSignatures.isPending}
                   onClick={startCommit}
                 >

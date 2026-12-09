@@ -318,11 +318,6 @@ export const acceptTerms = async (page: Page) => {
   await expect(page.getByTestId('terms-accept')).toBeChecked()
 }
 
-export const acceptDeclaration = async (page: Page) => {
-  await page.getByTestId('declaration-accept').dispatchEvent('click')
-  await expect(page.getByTestId('declaration-accept')).toBeChecked()
-}
-
 export const scrollTermsToEnd = (page: Page) =>
   page.getByTestId('terms-text').evaluate((terms) => terms.scrollTo(0, terms.scrollHeight))
 

@@ -230,7 +230,6 @@ describe('Pricing', () => {
       seconds: yearsToSeconds(2),
       durationType: 'years',
       started: false,
-      declaration: 1,
     } as RegistrationReducerDataItem,
     initiateMoonpayRegistrationMutation: {
       mutate: () => null,
@@ -287,7 +286,6 @@ describe('Pricing', () => {
         seconds: yearsToSeconds(3),
         durationType: 'date',
         started: false,
-        declaration: 1,
       } as RegistrationReducerDataItem,
     })
     render(<Pricing {...props} />)
@@ -369,17 +367,10 @@ describe('Pricing', () => {
     expect(retry).toHaveBeenCalledOnce()
   })
 
-  const expectNameCheck = (
-    enabled: boolean,
-    {
-      owner = '0x123',
-      declaration = 1,
-    }: { owner?: string | null; declaration?: number | null } = {},
-  ) =>
+  const expectNameCheck = (enabled: boolean, owner: string | null = '0x123') =>
     expect(mockUseNameCheck).toHaveBeenLastCalledWith({
       name: 'alicebob.simplex',
       owner: owner ?? undefined,
-      declaration: declaration ?? undefined,
       enabled,
     })
 
@@ -395,41 +386,8 @@ describe('Pricing', () => {
     mockUseAccountSafely.mockReturnValue({ address: undefined })
     mockUseNameCheck.mockReturnValue({ status: 'unasked', retry: vi.fn() })
     render(<Pricing {...makeProps()} />)
-    expectNameCheck(false, { owner: null })
+    expectNameCheck(false, null)
     expect(screen.getByTestId('connect-button')).toBeInTheDocument()
-  })
-
-  it('should check the name and go next only once the declaration is ticked', async () => {
-    const props = makeProps({
-      linkRecords: undefined,
-      registrationData: {
-        seconds: yearsToSeconds(2),
-        durationType: 'years',
-        started: false,
-      } as RegistrationReducerDataItem,
-    })
-    render(<Pricing {...props} />)
-    expect(screen.getByTestId('declaration-accept')).not.toBeChecked()
-    expectNameCheck(true, { declaration: null })
-    expect(screen.getByTestId('next-button')).toBeDisabled()
-    expect(screen.getByTestId('next-button')).toHaveTextContent(
-      'Confirm the declaration to continue',
-    )
-    await userEvent.click(screen.getByTestId('declaration-accept'))
-    expectNameCheck(true)
-    expect(screen.getByTestId('next-button')).toHaveTextContent('action.next')
-    await userEvent.click(screen.getByTestId('next-button'))
-    expect(props.callback).toHaveBeenCalledWith(expect.objectContaining({ declaration: 1 }))
-  })
-
-  it('should pass the declaration on with the allowance', async () => {
-    readAllowance(1000n * USD, { base: 100n * USD, premium: 0n })
-    const props = makeProps({ linkRecords: undefined })
-    render(<Pricing {...props} />)
-    await userEvent.click(screen.getByTestId('next-button'))
-    expect(props.callback).toHaveBeenCalledWith(
-      expect.objectContaining({ credit: { owner: '0x123' }, declaration: 1 }),
-    )
   })
 
   it('should check the owner that the allowance registers for', async () => {
@@ -438,7 +396,7 @@ describe('Pricing', () => {
     render(<Pricing {...makeProps({ linkRecords: undefined })} />)
     expectNameCheck(true)
     await userEvent.click(screen.getByTestId(`owner-${temporaryOwner}`))
-    expectNameCheck(true, { owner: temporaryOwner })
+    expectNameCheck(true, temporaryOwner)
   })
 
   it('should not check the name of a registration already begun', () => {
@@ -449,7 +407,6 @@ describe('Pricing', () => {
             seconds: yearsToSeconds(2),
             durationType: 'years',
             started: true,
-            declaration: 1,
           } as RegistrationReducerDataItem,
         })}
       />,
@@ -593,7 +550,6 @@ describe('Pricing', () => {
         seconds: yearsToSeconds(5),
         durationType: 'years',
         started: false,
-        declaration: 1,
         credit: { owner: '0x123' },
       } as RegistrationReducerDataItem,
     })
@@ -720,7 +676,6 @@ describe('Pricing', () => {
         seconds: yearsToSeconds(2),
         durationType: 'years',
         started: false,
-        declaration: 1,
         credit,
       } as RegistrationReducerDataItem,
     })

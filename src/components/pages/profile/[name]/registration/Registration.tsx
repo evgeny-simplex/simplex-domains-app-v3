@@ -159,7 +159,6 @@ const Registration = ({ nameDetails, isLoading, linkRecords }: Props) => {
     durationType,
     terms,
     credit,
-    declaration,
   }: RegistrationStepData['pricing']) => {
     // SNRC: reverse resolution is removed from the deployment, so registrations
     // never set a primary name — the controller reverts on a non-zero reverse
@@ -185,7 +184,7 @@ const Registration = ({ nameDetails, isLoading, linkRecords }: Props) => {
     }
     dispatch({
       name: 'setPricingData',
-      payload: { seconds, reverseRecord, durationType, terms, credit, declaration },
+      payload: { seconds, reverseRecord, durationType, terms, credit },
       selected,
     })
     dispatch({
@@ -382,9 +381,6 @@ const Registration = ({ nameDetails, isLoading, linkRecords }: Props) => {
                 onStart={onStart}
                 callback={transactionsCallback}
                 onCredit={(credit) => dispatch({ name: 'setCredit', payload: credit, selected })}
-                onDeclare={(declaration) =>
-                  dispatch({ name: 'setDeclaration', payload: declaration, selected })
-                }
                 fromLink={!!linkRecords}
               />
             ))

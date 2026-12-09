@@ -86,7 +86,6 @@ const registrationData = {
   reverseRecord: false,
   referrer: zeroHash,
   terms: { kind: 'general', hash: GENERAL_TERMS },
-  declaration: 1,
 } as unknown as RegistrationReducerDataItem
 
 const flow = (commitStage?: 'complete' | 'failed') =>
@@ -118,7 +117,6 @@ const transactions = () => (
     registrationData={registrationData}
     callback={vi.fn()}
     onStart={vi.fn()}
-    onDeclare={vi.fn()}
   />
 )
 
@@ -158,8 +156,6 @@ describe('Transactions', () => {
               owner: OWNER,
               commitment: committedCommitment(),
               terms: { kind, hash },
-              intent: undefined,
-              declaration: 1,
             },
           },
         ],
@@ -198,47 +194,6 @@ describe('Transactions', () => {
     )
   })
 
-  it('commits with the declaration of the pricing step', () => {
-    flow()
-    nameTerms('general', GENERAL_TERMS)
-    committed()
-    render(transactions())
-    expect(createTransactionFlow).toHaveBeenCalledWith(
-      `commit-${NAME}-${OWNER}`,
-      expect.objectContaining({
-        transactions: [{ name: 'commitName', data: expect.objectContaining({ declaration: 1 }) }],
-      }),
-    )
-  })
-
-  it.each([
-    ['without a commit', undefined, 'start-timer-button'],
-    ['with a commit on chain', 'complete', 'finish-button'],
-  ] as const)(
-    'waits for the declaration of a registration begun before it, %s',
-    async (_, commitStage, button) => {
-      flow(commitStage)
-      nameTerms('general', GENERAL_TERMS)
-      committed(GENERAL_TERMS)
-      const onDeclare = vi.fn()
-      render(
-        <Transactions
-          name={NAME}
-          registrationData={{ ...registrationData, declaration: undefined }}
-          callback={vi.fn()}
-          onCredit={vi.fn()}
-          onStart={vi.fn()}
-          onDeclare={onDeclare}
-        />,
-      )
-      expect(createTransactionFlow).not.toHaveBeenCalled()
-      await waitFor(() => expect(screen.getByTestId(button)).toBeDisabled())
-      expect(screen.getByTestId('declaration-accept')).not.toBeChecked()
-      await userEvent.click(screen.getByTestId('declaration-accept'))
-      expect(onDeclare).toHaveBeenCalledWith(1)
-    },
-  )
-
   it('the registration from the allowance is simulated, then sent after the commit', async () => {
     flow('complete')
     nameTerms('general', GENERAL_TERMS)
@@ -250,7 +205,6 @@ describe('Transactions', () => {
         registrationData={{ ...registrationData, credit }}
         callback={vi.fn()}
         onStart={vi.fn()}
-        onDeclare={vi.fn()}
       />,
     )
     expect(useSimulateRegistration).toHaveBeenCalledWith(expect.objectContaining({ credit }))
@@ -281,7 +235,6 @@ describe('Transactions', () => {
       callback={callback}
       onCredit={onCredit}
       onStart={vi.fn()}
-      onDeclare={vi.fn()}
     />
   )
 
@@ -427,7 +380,6 @@ describe('Transactions', () => {
                 deadline: expect.any(BigInt),
                 signature: `0x${'aa'.repeat(65)}`,
               },
-              declaration: 1,
             },
           },
         ],
@@ -442,7 +394,6 @@ describe('Transactions', () => {
       registrationData={{ ...registrationData, credit: { owner: OWNER } }}
       callback={vi.fn()}
       onStart={vi.fn()}
-      onDeclare={vi.fn()}
     />
   )
   const committedAgo = (commitAge?: number) =>

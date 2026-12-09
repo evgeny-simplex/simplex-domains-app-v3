@@ -23,8 +23,6 @@ const answer = (body: unknown, status = 200) =>
   mockFetch.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }))
 const answered = (unavailable: boolean, walletRefused = false) =>
   answer({ unavailable, walletRefused })
-const check = (name: string, owner: Address = OWNER, declaration = 1) =>
-  checkName({ name, owner, declaration })
 
 let nameCount = 0
 const newName = () => {
@@ -46,9 +44,9 @@ afterEach(() => {
 })
 
 describe('checkName', () => {
-  it('should ask about the label, the owner and the declaration, without a preflight', async () => {
+  it('should ask about the label and the owner, without a preflight', async () => {
     answered(true)
-    expect(await check('alicebakery.simplex', OWNER, 2)).toEqual({
+    expect(await checkName({ name: 'alicebakery.simplex', owner: OWNER })).toEqual({
       unavailable: true,
       walletRefused: false,
     })
@@ -57,7 +55,7 @@ describe('checkName', () => {
     expect(url).toBe(`${SERVICE}/api/name/check`)
     expect(request).toMatchObject({
       method: 'POST',
-      body: `{"label":"alicebakery","wallet":"${OWNER}","declaration":2}`,
+      body: `{"label":"alicebakery","wallet":"${OWNER}"}`,
       redirect: 'error',
     })
     expect(request.headers).toBeUndefined()
@@ -72,7 +70,7 @@ describe('checkName', () => {
         }),
     )
     const ended = vi.fn()
-    check(newName()).catch(ended)
+    checkName({ name: newName(), owner: OWNER }).catch(ended)
     await vi.advanceTimersByTimeAsync(9_999)
     expect(ended).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1)
@@ -85,9 +83,12 @@ describe('checkName', () => {
   ])('should ask about %s each time', async (_, unavailable, walletRefused) => {
     const name = newName()
     answered(unavailable, walletRefused)
-    expect(await check(name)).toEqual({ unavailable, walletRefused })
+    expect(await checkName({ name, owner: OWNER })).toEqual({ unavailable, walletRefused })
     answered(false)
-    expect(await check(name)).toEqual({ unavailable: false, walletRefused: false })
+    expect(await checkName({ name, owner: OWNER })).toEqual({
+      unavailable: false,
+      walletRefused: false,
+    })
     expect(mockFetch).toHaveBeenCalledTimes(2)
   })
 
@@ -95,19 +96,18 @@ describe('checkName', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     const name = newName()
     answered(false)
-    expect((await check(name)).unavailable).toBe(false)
+    expect((await checkName({ name, owner: OWNER })).unavailable).toBe(false)
     vi.setSystemTime(Date.now() + FIVE_MINUTES - 1)
-    expect((await check(name, OWNER.toLowerCase() as Address)).unavailable).toBe(false)
+    const lowerCase = OWNER.toLowerCase() as typeof OWNER
+    expect((await checkName({ name, owner: lowerCase })).unavailable).toBe(false)
     expect(mockFetch).toHaveBeenCalledOnce()
     answered(false, true)
-    expect((await check(name, OTHER_OWNER)).walletRefused).toBe(true)
-    answered(false)
-    expect((await check(name, OWNER, 2)).unavailable).toBe(false)
-    expect(mockFetch).toHaveBeenCalledTimes(3)
+    expect((await checkName({ name, owner: OTHER_OWNER })).walletRefused).toBe(true)
+    expect(mockFetch).toHaveBeenCalledTimes(2)
     vi.setSystemTime(Date.now() + 1)
     answered(true)
-    expect((await check(name)).unavailable).toBe(true)
-    expect(mockFetch).toHaveBeenCalledTimes(4)
+    expect((await checkName({ name, owner: OWNER })).unavailable).toBe(true)
+    expect(mockFetch).toHaveBeenCalledTimes(3)
   })
 
   it.each([
@@ -124,25 +124,20 @@ describe('checkName', () => {
   ])('should have no answer from %s, and ask again', async (_, setAnswer) => {
     const name = newName()
     setAnswer()
-    await expect(check(name)).rejects.toThrow()
+    await expect(checkName({ name, owner: OWNER })).rejects.toThrow()
     answered(false)
-    expect((await check(name)).unavailable).toBe(false)
+    expect((await checkName({ name, owner: OWNER })).unavailable).toBe(false)
   })
 
   it('should make no request in a build without the service', async () => {
     vi.stubEnv('NEXT_PUBLIC_NAMES_SERVICE_URL', '')
-    expect(await check(newName())).toEqual({ unavailable: false, walletRefused: false })
+    expect(await checkName({ name: newName(), owner: OWNER })).toEqual({
+      unavailable: false,
+      walletRefused: false,
+    })
     expect(mockFetch).not.toHaveBeenCalled()
   })
 })
-
-type Props = { enabled: boolean; owner?: Address; declaration?: number }
-
-const renderCheck = (name: string, initialProps: Props) =>
-  renderHook(
-    ({ enabled, owner, declaration }: Props) => useNameCheck({ name, owner, declaration, enabled }),
-    { initialProps },
-  )
 
 describe('useNameCheck', () => {
   it.each([
@@ -152,14 +147,16 @@ describe('useNameCheck', () => {
     [{ unavailable: false, walletRefused: false }, 'available'],
   ] as const)('should wait for the answer %o, then say %s', async (body, status) => {
     answer(body)
-    const { result } = renderCheck(newName(), { enabled: true, owner: OWNER, declaration: 1 })
+    const name = newName()
+    const { result } = renderHook(() => useNameCheck({ name, owner: OWNER, enabled: true }))
     expect(result.current.status).toBe('loading')
     await waitFor(() => expect(result.current.status).toBe(status))
   })
 
   it('should ask once without an answer, and again on retry', async () => {
     mockFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'))
-    const { result } = renderCheck(newName(), { enabled: true, owner: OWNER, declaration: 1 })
+    const name = newName()
+    const { result } = renderHook(() => useNameCheck({ name, owner: OWNER, enabled: true }))
     await waitFor(() => expect(result.current.status).toBe('error'))
     expect(mockFetch).toHaveBeenCalledOnce()
     answered(false)
@@ -167,47 +164,48 @@ describe('useNameCheck', () => {
     await waitFor(() => expect(result.current.status).toBe('available'))
   })
 
-  it('should make no request until it is enabled, with an owner and a declaration', async () => {
-    const { result, rerender } = renderCheck(newName(), {
-      enabled: false,
-      owner: OWNER,
-      declaration: 1,
-    })
+  it('should make no request until it is enabled, and without an owner', async () => {
+    const name = newName()
+    type Props = { enabled: boolean; owner?: typeof OWNER }
+    const { result, rerender } = renderHook(
+      ({ enabled, owner }: Props) => useNameCheck({ name, owner, enabled }),
+      { initialProps: { enabled: false, owner: OWNER } as Props },
+    )
     expect(result.current.status).toBe('unasked')
-    rerender({ enabled: true, owner: undefined, declaration: 1 })
-    expect(result.current.status).toBe('unasked')
-    rerender({ enabled: true, owner: OWNER, declaration: undefined })
+    rerender({ enabled: true, owner: undefined })
     expect(result.current.status).toBe('unasked')
     expect(mockFetch).not.toHaveBeenCalled()
     answered(false)
-    rerender({ enabled: true, owner: OWNER, declaration: 1 })
+    rerender({ enabled: true, owner: OWNER })
     await waitFor(() => expect(result.current.status).toBe('available'))
     expect(mockFetch).toHaveBeenCalledOnce()
   })
 
   it('should ask again for another owner', async () => {
+    const name = newName()
     answered(false)
-    const { result, rerender } = renderCheck(newName(), {
-      enabled: true,
-      owner: OWNER,
-      declaration: 1,
-    })
+    const { result, rerender } = renderHook(
+      ({ owner }: { owner: typeof OWNER }) => useNameCheck({ name, owner, enabled: true }),
+      { initialProps: { owner: OWNER } },
+    )
     await waitFor(() => expect(result.current.status).toBe('available'))
     answered(false, true)
-    rerender({ enabled: true, owner: OTHER_OWNER, declaration: 1 })
+    rerender({ owner: OTHER_OWNER })
     await waitFor(() => expect(result.current.status).toBe('walletRefused'))
     expect(mockFetch).toHaveBeenCalledTimes(2)
   })
 
   it('should wait without an answer while its request is paused', () => {
     onlineManager.setOnline(false)
-    const { result } = renderCheck(newName(), { enabled: true, owner: OWNER, declaration: 1 })
+    const { result } = renderHook(() =>
+      useNameCheck({ name: newName(), owner: OWNER, enabled: true }),
+    )
     expect(result.current.status).toBe('loading')
   })
 
   it('should ask neither again by itself nor on focus, and keep no answer in the cache', () => {
     answered(false)
-    renderCheck(newName(), { enabled: true, owner: OWNER, declaration: 1 })
+    renderHook(() => useNameCheck({ name: newName(), owner: OWNER, enabled: true }))
     expect(useQuery).toHaveBeenLastCalledWith(
       expect.objectContaining({ retry: false, refetchOnWindowFocus: false, gcTime: 0 }),
     )
@@ -215,8 +213,9 @@ describe('useNameCheck', () => {
 
   it('should ask again every 5 minutes while the name is unavailable', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
+    const name = newName()
     answered(true)
-    const { result } = renderCheck(newName(), { enabled: true, owner: OWNER, declaration: 1 })
+    const { result } = renderHook(() => useNameCheck({ name, owner: OWNER, enabled: true }))
     await waitFor(() => expect(result.current.status).toBe('unavailable'))
     answered(false)
     const pass = (time: number) =>

@@ -30,7 +30,6 @@ export type RegistrationStepData = {
     durationType: 'date' | 'years'
     terms?: Terms
     credit?: Credit
-    declaration?: number
   }
   profile: {
     records: ProfileRecord[]
@@ -134,11 +133,6 @@ export type RegistrationReducerAction =
       name: 'setCredit'
       selected: SelectedItemProperties
       payload: Credit
-    }
-  | {
-      name: 'setDeclaration'
-      selected: SelectedItemProperties
-      payload: number
     }
 
 export type MoonpayTransactionStatus = 'pending' | 'completed' | 'failed' | 'waitingAuthorization'

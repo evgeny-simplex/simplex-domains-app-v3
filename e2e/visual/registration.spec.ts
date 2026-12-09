@@ -20,7 +20,6 @@ import {
   type User,
 } from './chain'
 import {
-  acceptDeclaration,
   acceptTerms,
   completeTransactions,
   connectButton,
@@ -47,8 +46,6 @@ const [CONTACT] = CONTACT_LINKS
 
 const countdown = (page: Page) => [page.getByTestId('countdown-circle')]
 
-const UNDECLARED_NEXT = 'Confirm the declaration to continue'
-
 const completeRegistrationStep = async (page: Page) => {
   await completeTransactions(page)
   await expect(transactionDialog(page)).toBeHidden()
@@ -67,9 +64,6 @@ const registerOnPayablePath = async (page: Page, app: App, label: string, screen
   await matchScreen(page, `${screens}-pricing.png`)
 
   await acceptTerms(page)
-  await expect(page.getByTestId('next-button')).toHaveText(UNDECLARED_NEXT)
-  await expect(page.getByTestId('next-button')).toBeDisabled()
-  await acceptDeclaration(page)
   await expect(page.getByTestId('next-button')).toHaveText('Next')
   await networkFeeEstimated(page)
   await matchScreen(page, `${screens}-pricing-accepted.png`)
@@ -135,22 +129,10 @@ test('re-registration of a name after its grace period', async ({ page, app }) =
   expect(await subnameHolderOf(`mobile.${label}.${TLD}`)).toBe(zeroAddress)
 })
 
-test('pricing with the terms accepted and the declaration unticked', async ({ page, app }) => {
-  await setPublicSalesOpen(true)
-  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
-  await acceptTerms(page)
-  await expect(page.getByTestId('declaration-accept')).not.toBeChecked()
-  await expect(page.getByTestId('next-button')).toHaveText(UNDECLARED_NEXT)
-  await expect(page.getByTestId('next-button')).toBeDisabled()
-  await networkFeeEstimated(page)
-  await matchScreen(page, 'undeclared-pricing.png')
-})
-
 test('registration of a name that the store does not sell', async ({ page, app }) => {
   await setPublicSalesOpen(true)
   await app.open(`/${UNAVAILABLE_LABEL}.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
-  await acceptDeclaration(page)
   await expect(page.getByTestId('name-unavailable')).toContainText(
     `${UNAVAILABLE_LABEL}.${TLD} is not available`,
   )
@@ -164,7 +146,6 @@ test('registration while the name cannot be checked', async ({ page, app }) => {
   await page.route(NAME_CHECK, (route) => route.abort())
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
-  await acceptDeclaration(page)
   await expect(page.getByTestId('name-check-failed')).toBeVisible()
   await networkFeeEstimated(page)
   await matchScreen(page, 'unchecked-pricing.png')
@@ -178,7 +159,6 @@ test('registration of a name made unavailable before its commit', async ({ page,
   await setPublicSalesOpen(true)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
-  await acceptDeclaration(page)
   await page.getByTestId('next-button').click()
   await page.getByTestId('profile-submit-button').click()
   await page.route(NAME_CHECK, (route) =>
@@ -203,7 +183,6 @@ test('registration to a listed owner', async ({ page, app }) => {
   await page.route(NAME_CHECK, refuseOwner)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
-  await acceptDeclaration(page)
   await expect(page.getByTestId('wallet-refused')).toContainText(
     'We cannot register a name to this address.',
   )
@@ -216,7 +195,6 @@ test('registration of an owner listed before the commit', async ({ page, app }) 
   await setPublicSalesOpen(true)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
-  await acceptDeclaration(page)
   await page.getByTestId('next-button').click()
   await page.getByTestId('profile-submit-button').click()
   await page.route(NAME_CHECK, refuseOwner)
@@ -237,7 +215,6 @@ const registerAfterTheCommit = async (
   await setPublicSalesOpen(true)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
-  await acceptDeclaration(page)
   await page.getByTestId('next-button').click()
   await page.getByTestId('profile-submit-button').click()
   await networkFeeEstimated(page)
@@ -269,89 +246,6 @@ test('registration after the commit while the name cannot be checked', async ({ 
   expect(await expiryOf('freshname')).toBe(0n)
 })
 
-const UNDECLARED = "Confirm that sanctions don't apply to you."
-
-type StoredFlows = {
-  items: Record<string, { transactions: { data: { declaration?: number } }[] }>
-}
-
-const beginBeforeTheDeclaration = async (page: Page, app: App, commitFailed: boolean) => {
-  await setPublicSalesOpen(true)
-  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
-  await acceptTerms(page)
-  await acceptDeclaration(page)
-  await page.getByTestId('next-button').click()
-  await page.getByTestId('profile-submit-button').click()
-  await networkFeeEstimated(page)
-  await page.getByTestId('next-button').click()
-  await expect(transactionDialog(page)).toBeVisible()
-  await page.getByTestId('close-icon').click()
-  await expect(transactionDialog(page)).toBeHidden()
-  await page.evaluate((failed) => {
-    const registrations: { items: { declaration?: number }[] } = JSON.parse(
-      localStorage.getItem('registration-status')!,
-    )
-    const items = registrations.items.map(({ declaration, ...item }) => item)
-    localStorage.setItem('registration-status', JSON.stringify({ ...registrations, items }))
-    const flows: StoredFlows = JSON.parse(localStorage.getItem('tx-flow')!)
-    const undeclared = Object.fromEntries(
-      Object.entries(flows.items).map(([key, flow]) => [
-        key,
-        {
-          ...flow,
-          transactions: flow.transactions.map(({ data: { declaration, ...data }, ...tx }) => ({
-            ...tx,
-            data,
-            ...(failed && { stage: 'failed', hash: `0x${'ab'.repeat(32)}` }),
-          })),
-        },
-      ]),
-    )
-    localStorage.setItem('tx-flow', JSON.stringify({ ...flows, items: undeclared }))
-  }, commitFailed)
-  await app.goto(`/freshname.${TLD}/register`)
-}
-
-test('a registration begun before the declaration asks for it before its commit', async ({
-  page,
-  app,
-}) => {
-  await beginBeforeTheDeclaration(page, app, false)
-  await expect(page.getByTestId('declaration-accept')).not.toBeChecked()
-  await expect(page.getByTestId('start-timer-button')).toBeDisabled()
-  await matchScreen(page, 'undeclared-transactions.png')
-  await page.getByTestId('declaration-accept').dispatchEvent('click')
-  await expect(page.getByTestId('declaration-accept')).toHaveCount(0)
-  await expect(page.getByTestId('start-timer-button')).toBeEnabled()
-})
-
-test('the failed commit of a registration begun before the declaration is not sent again', async ({
-  page,
-  app,
-}) => {
-  await beginBeforeTheDeclaration(page, app, true)
-  await expect(page.getByTestId('retry-commit-button')).toBeVisible()
-  await page.getByRole('button', { name: 'Transaction Failed' }).click()
-  await expect(transactionDialog(page)).toContainText(UNDECLARED)
-  await expect(page.getByTestId('transaction-modal-failed-button')).toBeDisabled()
-  await matchDialog(page, 'undeclared-commit')
-})
-
-test('the sanctions restrictions shown from the declaration', async ({ page, app }) => {
-  await setPublicSalesOpen(true)
-  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
-  await expect(page.getByTestId('terms-text')).toContainText(TERMS_TITLE)
-  await networkFeeEstimated(page)
-  await page.getByTestId('sanctions-restrictions-button').click()
-  await expect(page.getByTestId('sanctions-restrictions')).toContainText(
-    'Cuban government and Communist Party officials;',
-  )
-  await matchDialog(page, 'sanctions-restrictions')
-  await page.getByTestId('close-icon').click()
-  await expect(page.getByTestId('sanctions-restrictions')).toBeHidden()
-  await expect(page.getByTestId('declaration-accept')).not.toBeChecked()
-})
-
 test('pricing while public sales are closed', async ({ page, app }) => {
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await expect(page.getByTestId('public-sales-closed')).toContainText(
@@ -374,7 +268,6 @@ test('registration from a registrar allowance while sales are closed', async ({ 
   await setAllowance(PARTNER, 1000)
   await app.open(`/${label}.${TLD}/register`, { accounts: [PARTNER] })
   await acceptTerms(page)
-  await acceptDeclaration(page)
   await expect(page.getByTestId('next-button')).toHaveText('Register with allowance')
   await expect(page.getByTestId('next-button')).toBeEnabled()
   await expect(page.getByText('$900.00')).toBeVisible()
@@ -402,7 +295,6 @@ test('registration from an allowance that is too low', async ({ page, app }) => 
   await setAllowance(PARTNER, 10)
   await app.open(`/partnername.${TLD}/register`, { accounts: [PARTNER] })
   await acceptTerms(page)
-  await acceptDeclaration(page)
   await expect(page.getByTestId('next-button')).toHaveText('Allowance too low')
   await expect(page.getByText('-$90.00')).toBeVisible()
   await matchScreen(page, 'allowance-too-low.png')
@@ -416,7 +308,6 @@ test('registration from an allowance to a temporary owner', async ({ page, app }
     accounts: [PARTNER, TEMPORARY_OWNER],
   })
   await acceptTerms(page)
-  await acceptDeclaration(page)
   await expect(page.getByTestId(`owner-${owner}`)).toBeVisible()
   await expect(page.getByTestId('next-button')).toBeEnabled()
   await matchScreen(page, 'owner-choice.png')

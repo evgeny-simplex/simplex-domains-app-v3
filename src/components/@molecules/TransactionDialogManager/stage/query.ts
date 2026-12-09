@@ -2,7 +2,6 @@ import { QueryFunctionContext } from '@tanstack/react-query'
 import { CallParameters, getFeeHistory, SendTransactionReturnType } from '@wagmi/core'
 import { Dispatch } from 'react'
 import {
-  Address,
   BaseError,
   Hash,
   HttpRequestError,
@@ -199,26 +198,11 @@ type CreateTransactionRequestUnsafeParameters = {
 
 const ownerRefused = 'We cannot register a name to this address. Please contact support.'
 
-const undeclared = "Confirm that sanctions don't apply to you."
-
 const uncheckedName = (name: string) =>
   `${name} could not be checked, and is checked again on the next block.`
 
-const checkDeclaredName = ({
-  name,
-  owner,
-  declaration,
-}: {
-  name: string
-  owner: Address
-  declaration?: number
-}) => {
-  if (!declaration) throw new Error(undeclared)
-  return checkName({ name, owner, declaration }).catch(() => undefined)
-}
-
 const requireAvailableName = async (client: ClientWithEns, data: TransactionData<'commitName'>) => {
-  const answer = await checkDeclaredName(data)
+  const answer = await checkName(data).catch(() => undefined)
   if (answer?.walletRefused) throw new Error(ownerRefused)
   if (answer?.unavailable === false) return
   const commitment = await getCommitment(client, makeCommitment(data))
@@ -229,7 +213,7 @@ const requireAvailableName = async (client: ClientWithEns, data: TransactionData
 const requireUnrefusedOwner = async (
   data: TransactionData<'registerName'> | TransactionData<'acceptTerms'>,
 ) => {
-  const answer = await checkDeclaredName(data)
+  const answer = await checkName(data).catch(() => undefined)
   if (!answer) throw new Error(uncheckedName(data.name))
   if (answer.walletRefused) throw new Error(ownerRefused)
 }

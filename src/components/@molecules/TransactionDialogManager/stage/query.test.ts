@@ -47,7 +47,6 @@ const REGISTRATION = {
   secret: zeroHash,
   resolverAddress: zeroAddress,
 } as const
-const DECLARED = { ...REGISTRATION, declaration: 1 }
 
 const OWNER_REFUSED = 'We cannot register a name to this address. Please contact support.'
 const UNCHECKED =
@@ -62,7 +61,7 @@ describe('createTransactionRequestQueryFn', () => {
   const mockGetCommitment = vi.mocked(getCommitment)
   const mockCreateTransactionRequest = vi.mocked(createTransactionRequest)
 
-  const createRequest = (name: TransactionName, client = {}, data: object = DECLARED) =>
+  const createRequest = (name: TransactionName, client = {}, data: object = REGISTRATION) =>
     createTransactionRequestQueryFn({ getClient: () => client } as unknown as ConfigWithEns)({
       connectorClient: { account: { address: ACCOUNT } } as unknown as ConnectorClientWithEns,
       connections: [] as never,
@@ -104,7 +103,7 @@ describe('createTransactionRequestQueryFn', () => {
     setAnswer()
     const client = {}
     const data = {
-      ...DECLARED,
+      ...REGISTRATION,
       terms: { kind: 'general', hash: zeroHash },
       credit: { owner: ACCOUNT },
     }
@@ -191,26 +190,13 @@ describe('createTransactionRequestQueryFn', () => {
   })
 
   it.each(['commitName', 'registerName', 'acceptTerms'] as const)(
-    'should create no %s without the declaration, asking nothing',
-    async (name) => {
-      mockGetCommitment.mockResolvedValue({ timestamp: 1n, isExpired: false })
-      const { data, error } = await createRequest(name, {}, REGISTRATION)
-      expect(data).toBeNull()
-      expect(error?.message).toBe("Confirm that sanctions don't apply to you.")
-      expect(mockCheckName).not.toHaveBeenCalled()
-    },
-  )
-
-  it.each(['commitName', 'registerName', 'acceptTerms'] as const)(
     'should ask about the owner of %s with the allowance, not the connected account',
     async (name) => {
       answered(false)
-      await createRequest(name, {}, { ...DECLARED, owner: TEMPORARY_OWNER })
-      expect(mockCheckName).toHaveBeenCalledWith({
-        name: 'alicebakery.simplex',
-        owner: TEMPORARY_OWNER,
-        declaration: 1,
-      })
+      await createRequest(name, {}, { ...REGISTRATION, owner: TEMPORARY_OWNER })
+      expect(mockCheckName).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'alicebakery.simplex', owner: TEMPORARY_OWNER }),
+      )
     },
   )
 
