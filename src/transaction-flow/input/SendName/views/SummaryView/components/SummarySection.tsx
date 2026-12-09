@@ -17,7 +17,7 @@ export const SummarySection = () => {
       {transactions.sendOwner && (
         <div data-testid="send-name-summary-owner">
           {t('input.sendName.views.summary.fields.summary.updates.role', {
-            role: 'Owner',
+            role: 'Control',
             address: shortenedAddress,
           })}
         </div>
