@@ -47,6 +47,8 @@ const [CONTACT] = CONTACT_LINKS
 
 const countdown = (page: Page) => [page.getByTestId('countdown-circle')]
 
+const UNDECLARED_NEXT = 'Confirm the sanctions declaration to continue'
+
 const completeRegistrationStep = async (page: Page) => {
   await completeTransactions(page)
   await expect(transactionDialog(page)).toBeHidden()
@@ -65,7 +67,7 @@ const registerOnPayablePath = async (page: Page, app: App, label: string, screen
   await matchScreen(page, `${screens}-pricing.png`)
 
   await acceptTerms(page)
-  await expect(page.getByTestId('next-button')).toHaveText('Next')
+  await expect(page.getByTestId('next-button')).toHaveText(UNDECLARED_NEXT)
   await expect(page.getByTestId('next-button')).toBeDisabled()
   await acceptDeclaration(page)
   await expect(page.getByTestId('next-button')).toHaveText('Next')
@@ -131,6 +133,17 @@ test('re-registration of a name after its grace period', async ({ page, app }) =
   await expect(page.getByText(`Register ${label}.${TLD}`, { exact: true })).toBeVisible()
   await registerOnPayablePath(page, app, label, 'reregistration')
   expect(await subnameHolderOf(`mobile.${label}.${TLD}`)).toBe(zeroAddress)
+})
+
+test('pricing with the terms accepted and the declaration unticked', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await expect(page.getByTestId('declaration-accept')).not.toBeChecked()
+  await expect(page.getByTestId('next-button')).toHaveText(UNDECLARED_NEXT)
+  await expect(page.getByTestId('next-button')).toBeDisabled()
+  await networkFeeEstimated(page)
+  await matchScreen(page, 'undeclared-pricing.png')
 })
 
 test('registration of a name that the store does not sell', async ({ page, app }) => {
