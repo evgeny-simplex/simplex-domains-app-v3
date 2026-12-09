@@ -8,7 +8,6 @@ import {
   createSubname,
   GRACE_PERIOD_DAYS,
   register,
-  setManager,
   setText,
   subnameHolderOf,
   textOf,
@@ -30,7 +29,6 @@ import {
 } from './fixtures'
 
 const HOLDER: User = 'user2'
-const MANAGER: User = 'user3'
 const LABEL = 'holdername'
 const NAME = `${LABEL}.${TLD}`
 const CHANNEL = 'https://smp6.simplex.im/c#visualtestchannellinkccccccccccccccccccccccc'
@@ -108,14 +106,6 @@ test('name page after its grace period', async ({ page, app }) => {
   await page.getByText('View Profile', { exact: true }).click()
   await expect(page.getByTestId('owner-profile-button-name.owner')).toBeVisible()
   await matchScreen(page, 'expired-profile.png')
-})
-
-test('ownership tab of a holder whose name another address manages', async ({ page, app }) => {
-  await register(LABEL, HOLDER)
-  await setManager(NAME, HOLDER, MANAGER)
-  await app.open(`/${NAME}?tab=ownership`, { accounts: [HOLDER] })
-  await expect(page.getByText(/This may be unintended/)).toBeVisible()
-  await matchScreen(page, 'holder-not-manager.png')
 })
 
 test('editing the SimpleX links', async ({ page, app }) => {

@@ -311,6 +311,11 @@ export const matchDialog = async (page: Page, name: string, mask: Locator[] = []
   }
 }
 
+export const matchDialogAt = async (page: Page, element: Locator, name: string) => {
+  await element.evaluate((node) => node.scrollIntoView())
+  await matchAtTop(page, name, { mask: [] })
+}
+
 export const acceptTerms = async (page: Page) => {
   await page.getByTestId('terms-accept').dispatchEvent('click')
   await expect(page.getByTestId('terms-accept')).toBeChecked()
