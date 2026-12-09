@@ -3,7 +3,7 @@
   "subtitle": "注册",
   "heading": "注册 {{name}}",
   "invoice": {
-    "timeRegistration": "注册 {{time}}",
+    "timeRegistration": "名称有效期 {{time}}",
     "estimatedNetworkFee": "预估网络费",
     "transactionFees": "网络费",
     "temporaryPremium": "临时溢价",
@@ -167,7 +167,7 @@
     },
     "complete": {
       "heading": "恭喜!",
-      "subheading": "您现是该名称的所有者: ",
+      "subheading": "您已注册 ",
       "registerAnother": "再注册一个",
       "viewName": "查看名称"
     },

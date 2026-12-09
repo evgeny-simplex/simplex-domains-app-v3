@@ -77,7 +77,7 @@
     "registrant": "Registrant",
     "controller": "Controller",
     "dnsOwner": "DNS Eigenaar",
-    "owner": "Eigenaar",
+    "owner": "Wallet",
     "manager": "Manager",
     "all": "Alle namen",
     "expiresInYears_one": "Verloopt in {{count}} jaar",
@@ -235,7 +235,7 @@
       "gracePeriod": "Grace Periode",
       "premium": "Tijdelijke Premium",
       "available": "Beschikbaar",
-      "notOwned": "Zonder Eigenaar",
+      "notOwned": "Niet geregistreerd",
       "notImported": "Niet Geimporteerd",
       "short": "Te kort",
       "default": "Invalide"

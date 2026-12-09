@@ -11,7 +11,7 @@
   "otherRecords": "Outros registros",
   "verifications": "Verificações",
   "editProfile": "Editar perfil",
-  "ownership": "Propriedade",
+  "ownership": "Registro do nome",
   "viewDetails": "Ver detalhes",
   "banner": {
     "empty": {
@@ -60,9 +60,9 @@
       "name": "Registros"
     },
     "ownership": {
-      "name": "Propriedade",
+      "name": "Registro do nome",
       "warning": {
-        "ownerNotManager": "Você é o Proprietário mas não o Administrador. Isso pode ser involuntário se você recebeu recentemente este nome de outro endereço.",
+        "ownerNotManager": "Sua carteira controla este nome, mas não administra seus registros. Isso pode ser involuntário se você recebeu recentemente este nome de outro endereço.",
         "managerNotParentOwner": "O Proprietário de <strong>{{parent}}</strong> pode alterar a propriedade, os papéis e as configurações. Não pode alterar o perfil.",
         "managerNotDNSOwner": "Você é o Administrador mas não o Proprietário DNS deste nome. Os nomes DNS podem ser reivindicados pelo Proprietário DNS a qualquer momento. Você pode enviar este nome ao Proprietário ou atualizar o registro DNS para que corresponda.",
         "dnsOwnerNotManager": "Você não pode fazer alterações neste nome porque é o Proprietário DNS, mas não o Administrador. Você pode sincronizar o administrador para corrigir isso."
@@ -100,7 +100,7 @@
         }
       },
       "tooltips": {
-        "owner": "O proprietário deste nome. O proprietário não pode alterar o perfil.",
+        "owner": "O endereço que controla este nome. Ele não pode alterar o perfil.",
         "owner-emancipated": "O proprietário deste nome.",
         "parent-owner": "O proprietário do pai deste nome ({{parent}}).",
         "dns-owner": "O proprietário deste nome, segundo os registros DNS. O proprietário não pode alterar o perfil.",

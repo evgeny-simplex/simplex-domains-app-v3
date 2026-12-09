@@ -3,7 +3,7 @@
   "subtitle": "Регистрация",
   "heading": "Зарегистрировать {{name}}",
   "invoice": {
-    "timeRegistration": "{{time}} регистрация",
+    "timeRegistration": "Имя активно {{time}}",
     "registration": "Регистрация",
     "estimatedNetworkFee": "Примерная комиссия сети",
     "transactionFees": "Комиссия транзакции",
@@ -167,7 +167,7 @@
     },
     "complete": {
       "heading": "Поздравляем!",
-      "subheading": "Теперь вы являетесь владельцем ",
+      "subheading": "Вы зарегистрировали ",
       "description": "Ваше имя было успешно зарегистрировано. Теперь вы можете просматривать и управлять своим именем.",
       "registerAnother": "Зарегистрировать другое",
       "viewName": "Просмотреть имя"

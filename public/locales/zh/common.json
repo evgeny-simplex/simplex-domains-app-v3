@@ -110,8 +110,8 @@
     "registrant": "注册人",
     "controller": "管理员",
     "dnsOwner": "DNS 所有者",
-    "owner": "所有者",
-    "notOwned": "未被持有",
+    "owner": "钱包",
+    "notOwned": "未注册",
     "manager": "管理员",
     "all": "所有名称",
     "copy": "复制名称",
@@ -353,14 +353,14 @@
       "gracePeriod": "宽限期",
       "premium": "临时溢价期",
       "available": "可注册",
-      "notOwned": "未被持有",
+      "notOwned": "未注册",
       "notImported": "未导入",
       "short": "太短",
       "default": "无效",
       "invalid": "无效",
       "unsupportedTLD": "不支持",
       "imported": "已导入",
-      "owned": "已被持有",
+      "owned": "已注册",
       "offChain": "查看"
     }
   },
@@ -375,7 +375,7 @@
   },
   "roles": {
     "owner": {
-      "title": "所有者",
+      "title": "控制该名称",
       "description": "拥有这个名字的地址。"
     },
     "dns-owner": {

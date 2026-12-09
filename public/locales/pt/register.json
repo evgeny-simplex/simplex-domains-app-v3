@@ -3,7 +3,7 @@
   "subtitle": "Registrar",
   "heading": "Registrar {{name}}",
   "invoice": {
-    "timeRegistration": "Registro de {{time}}",
+    "timeRegistration": "Nome ativo por {{time}}",
     "estimatedNetworkFee": "Custo estimado da rede",
     "transactionFees": "Taxas de transação",
     "temporaryPremium": "Prêmio temporário",
@@ -167,7 +167,7 @@
     },
     "complete": {
       "heading": "Parabéns!",
-      "subheading": "Agora você é o proprietário de ",
+      "subheading": "Você registrou ",
       "registerAnother": "Registrar outro",
       "viewName": "Ver nome"
     },

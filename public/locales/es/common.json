@@ -110,8 +110,8 @@
     "registrant": "Titular del registro",
     "controller": "Controlador",
     "dnsOwner": "Propietario DNS",
-    "owner": "Propietario",
-    "notOwned": "Sin propietario",
+    "owner": "Billetera",
+    "notOwned": "No registrado",
     "manager": "Administrador",
     "all": "Todos los Nombres",
     "copy": "Copiar nombre",
@@ -353,14 +353,14 @@
       "gracePeriod": "Periodo de gracia",
       "premium": "Premium temporal",
       "available": "Disponible",
-      "notOwned": "Sin propietario",
+      "notOwned": "No registrado",
       "notImported": "No importado",
       "short": "Demasiado corto",
       "default": "Inválido",
       "invalid": "Inválido",
       "unsupportedTLD": "No compatible",
       "imported": "Importado",
-      "owned": "Propietario",
+      "owned": "Registrado",
       "offChain": "Ver"
     }
   },
@@ -375,7 +375,7 @@
   },
   "roles": {
     "owner": {
-      "title": "propietario",
+      "title": "controla el nombre",
       "description": "La dirección que posee este nombre."
     },
     "dns-owner": {

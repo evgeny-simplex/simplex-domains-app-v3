@@ -11,7 +11,7 @@
   "otherRecords": "其他记录",
   "verifications": "验证",
   "editProfile": "编辑个人资料",
-  "ownership": "所有权",
+  "ownership": "注册",
   "viewDetails": "查看详情",
   "banner": {
     "empty": {
@@ -60,9 +60,9 @@
       "name": "记录"
     },
     "ownership": {
-      "name": "所有权",
+      "name": "注册",
       "warning": {
-        "ownerNotManager": "您是所有者但不是管理员。如果您最近从其他地址收到此名称，这可能是非预期的。",
+        "ownerNotManager": "您的钱包控制此名称，但不管理其记录。如果您最近从其他地址收到此名称，这可能是非预期的。",
         "managerNotParentOwner": "<strong>{{parent}}</strong> 的所有者可以更改所有权、角色和设置。他们不能更改个人资料。",
         "managerNotDNSOwner": "您是该名称的管理员但不是 DNS 所有者。DNS 名称可以随时被 DNS 所有者收回。您可以将此名称发送给所有者，或更新 DNS 记录以匹配。",
         "dnsOwnerNotManager": "您不能更改此名称，因为您是 DNS 所有者但不是管理员。您可以同步管理员来修复此问题。"
@@ -100,7 +100,7 @@
         }
       },
       "tooltips": {
-        "owner": "此名称的所有者。所有者不能更改个人资料。",
+        "owner": "控制此名称的地址。该地址不能更改个人资料。",
         "owner-emancipated": "此名称的所有者。",
         "parent-owner": "此名称的父名称 ({{parent}}) 的所有者。",
         "dns-owner": "此名称的所有者，由 DNS 记录设置。所有者不能更改个人资料。",
