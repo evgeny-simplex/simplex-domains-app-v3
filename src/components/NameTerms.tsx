@@ -83,6 +83,15 @@ const RestrictionsButton = styled.button(
   `,
 )
 
+const RestrictionsText = styled.div(
+  ({ theme }) => css`
+    display: flex;
+    flex-direction: column;
+    gap: ${theme.space['3']};
+    width: 100%;
+  `,
+)
+
 const RestrictedList = styled.ul(
   ({ theme }) => css`
     list-style: disc;
@@ -112,16 +121,18 @@ const SanctionsRestrictions = ({ open, onClose }: { open: boolean; onClose: () =
       subtitle={`Version ${SANCTIONS_DECLARATION_VERSION}`}
     />
     <Dialog.Content data-testid="sanctions-restrictions">
-      <Typography>
-        You confirm that these restrictions do not apply to you by ticking the box when you buy or
-        register a name.
-      </Typography>
-      <Typography>SimpleX names cannot be bought or registered by:</Typography>
-      <RestrictedList>
-        {RESTRICTED.map((text) => (
-          <li key={text}>{text}</li>
-        ))}
-      </RestrictedList>
+      <RestrictionsText>
+        <Typography>
+          You confirm that these restrictions do not apply to you by ticking the box when you buy or
+          register a name.
+        </Typography>
+        <Typography>SimpleX names cannot be bought or registered by:</Typography>
+        <RestrictedList>
+          {RESTRICTED.map((text) => (
+            <li key={text}>{text}</li>
+          ))}
+        </RestrictedList>
+      </RestrictionsText>
     </Dialog.Content>
   </Dialog>
 )
@@ -142,6 +153,9 @@ const DeclarationText = styled.label(
     font-size: ${theme.fontSizes.body};
     line-height: ${theme.lineHeights.body};
     cursor: pointer;
+    @media (max-width: ${theme.breakpoints.sm}px) {
+      font-size: ${theme.fontSizes.small};
+    }
   `,
 )
 
