@@ -51,7 +51,7 @@
         }
       },
       "warnings": {
-        "wrappedDNS": "Los nombres DNS pueden ser reclamados en cualquier momento por la dirección que indican sus registros DNS. No adquieras nombres DNS.",
+        "wrappedDNS": "Los nombres DNS pueden ser reclamados por el Propietario DNS en cualquier momento. No compres nombres DNS.",
         "offchain": "Los nombres offchain no aparecen actualmente en tu lista de 'Nombres'. <a>Más información</a>",
         "homoglyph": "Este nombre contiene caracteres no ASCII. Podrían existir caracteres idénticos o muy similares a otros, lo cual puede usarse para engañar a los lectores. <a>Más información sobre homoglifos</a>"
       }
@@ -64,8 +64,8 @@
       "warning": {
         "ownerNotManager": "Tu billetera controla este nombre, pero no administra sus registros. Esto podría ser involuntario si recibiste recientemente este nombre de otra dirección.",
         "managerNotParentOwner": "La dirección que controla <strong>{{parent}}</strong> puede cambiar qué dirección controla este nombre, sus roles y su configuración. No puede cambiar el perfil.",
-        "managerNotDNSOwner": "Eres el Administrador de este nombre, pero sus registros DNS no indican tu dirección. Los nombres DNS pueden ser reclamados en cualquier momento por la dirección que indican sus registros DNS. Puedes enviar este nombre a esa dirección o actualizar el registro DNS para que coincida.",
-        "dnsOwnerNotManager": "No puedes hacer cambios en este nombre porque sus registros DNS indican tu dirección, pero no eres el Administrador. Puedes sincronizar el administrador para corregir esto."
+        "managerNotDNSOwner": "Eres el Administrador pero no el Propietario DNS de este nombre. Los nombres DNS pueden ser reclamados por el Propietario DNS en cualquier momento. Puedes enviar este nombre al Propietario o actualizar el registro DNS para que coincida.",
+        "dnsOwnerNotManager": "No puedes hacer cambios en este nombre porque eres el Propietario DNS, pero no el Administrador. Puedes sincronizar el administrador para corregir esto."
       },
       "sections": {
         "roles": {
@@ -103,7 +103,7 @@
         "owner": "La dirección que controla este nombre. No puede cambiar el perfil.",
         "owner-emancipated": "La dirección que controla este nombre.",
         "parent-owner": "La dirección que controla al padre de este nombre ({{parent}}).",
-        "dns-owner": "La dirección que controla este nombre, según los registros DNS. No puede cambiar el perfil.",
+        "dns-owner": "El propietario de este nombre, según los registros DNS. El propietario no puede cambiar el perfil.",
         "manager": "La dirección que puede cambiar el perfil, la configuración y los editores del perfil.",
         "profile-editor": "Una dirección que solo puede cambiar el perfil.",
         "subname-manager": "Una dirección o contrato responsable de las renovaciones de subnombres.",
@@ -298,8 +298,8 @@
         "label": "Registro del nombre",
         "refreshDNS": "Actualizar DNS",
         "dnsOwnerWarning": {
-          "isDnsOwner": "No puedes hacer cambios en este nombre porque sus registros DNS indican tu dirección, pero no eres el Administrador. Puedes sincronizar el administrador para corregir esto.",
-          "isManager": "Eres el Administrador de este nombre, pero sus registros DNS no indican tu dirección. Los nombres DNS pueden ser reclamados en cualquier momento por la dirección que indican sus registros DNS. Puedes enviar este nombre a esa dirección o actualizar el registro DNS para que coincida.",
+          "isDnsOwner": "No puedes hacer cambios en este nombre porque eres el Propietario DNS, pero no el Administrador. Puedes sincronizar el administrador para corregir esto.",
+          "isManager": "Eres el Administrador pero no el Propietario DNS de este nombre. Los nombres DNS pueden ser reclamados por el Propietario DNS en cualquier momento. Puedes enviar este nombre al Propietario o actualizar el registro DNS para que coincida.",
           "refreshDNS": "Actualizar DNS",
           "syncManager": "Sincronizar administrador"
         }
@@ -373,8 +373,8 @@
     "descriptions": {
       "owner": "Controla el nombre",
       "controller": "Controla todos los registros del nombre",
-      "registrant": "Controla el NFT del nombre",
-      "dnsOwner": "Controla el nombre DNS"
+      "registrant": "El titular del NFT",
+      "dnsOwner": "Propietario del nombre DNS"
     },
     "tabs": {
       "records": {

@@ -107,9 +107,9 @@
     "expiry": "Expiración",
     "parent": "Padre",
     "noParent": "Sin padre",
-    "registrant": "Billetera",
+    "registrant": "Titular del registro",
     "controller": "Controlador",
-    "dnsOwner": "Billetera DNS",
+    "dnsOwner": "Propietario DNS",
     "owner": "Billetera",
     "notOwned": "No registrado",
     "manager": "Administrador",
@@ -230,7 +230,7 @@
       "removeVerificationRecord": "Eliminar registro de verificación"
     },
     "info": {
-      "sendName": "Establecer el administrador del nombre y la dirección que lo controla",
+      "sendName": "Establecer el controlador y titular del registro del nombre",
       "migrateProfile": "Establecer registros existentes en el nuevo resolver",
       "migrateProfileWithReset": "Establecer registros existentes en el nuevo resolver",
       "migrateProfileWithSync": "Establecer registros existentes en el nuevo resolver",
@@ -241,7 +241,7 @@
       "setPrimaryName": "Establecer el nombre primario para tu dirección",
       "updateEthAddress": "Actualizar la dirección ETH a esta dirección",
       "updateEthAddressOnLatestResolver": "Actualizar dirección ETH en el resolver más reciente",
-      "testSendName": "Establecer el administrador del nombre y la dirección que lo controla",
+      "testSendName": "Establecer el controlador y titular del registro del nombre",
       "createSubname": "Crear un nuevo subnombre para el nombre",
       "burnFuses": "Quemar los permisos elegidos hasta que venza el nombre",
       "commitName": "Iniciar temporizador para registrar el nombre",
@@ -379,8 +379,8 @@
       "description": "La dirección que controla este nombre."
     },
     "dns-owner": {
-      "title": "controla vía DNS",
-      "description": "La dirección que controla este nombre."
+      "title": "propietario DNS",
+      "description": "La dirección que posee este nombre."
     },
     "parent-owner": {
       "title": "controla el nombre padre",

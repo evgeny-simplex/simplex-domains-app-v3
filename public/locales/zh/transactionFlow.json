@@ -15,7 +15,7 @@
             "loadError": "无法加载 NFT",
             "noNFTs": "此地址上未找到 NFT。",
             "address": {
-              "owned": "此钱包中",
+              "owned": "已拥有",
               "other": "其他"
             },
             "selected": {
@@ -222,8 +222,8 @@
       "ownershipWarning": {
         "title_one": "{{name}} 不受您的钱包控制",
         "title_other": "并非所有这些名称都受您的钱包控制",
-        "description_one": "延长此名称将为控制它的地址延长到期时间。这不会让您的钱包获得其控制权。",
-        "description_other": "延长这些名称将为控制它们的地址延长到期时间。对于您的钱包尚未控制的名称，这不会让您的钱包获得其控制权。"
+        "description_one": "延长此名称将为控制它的地址延长注册时间。这不会让您的钱包获得其控制权。",
+        "description_other": "延长这些名称将为控制它们的地址延长注册时间。对于您的钱包尚未控制的名称，这不会让您的钱包获得其控制权。"
       },
       "invoice": {
         "extension": "续期 {{count}} ",

@@ -57,8 +57,8 @@
     "descriptions": {
       "owner": "Bestuurt de naam",
       "controller": "Bestuurd alle records van de naam",
-      "registrant": "Bestuurt de NFT van de naam",
-      "dnsOwner": "Bestuurt de DNS-naam"
+      "registrant": "Eigenaar van de NFT",
+      "dnsOwner": "Eigenaar van de DNS naam"
     },
     "tabs": {
       "records": {

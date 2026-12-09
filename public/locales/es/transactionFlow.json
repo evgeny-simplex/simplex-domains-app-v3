@@ -15,7 +15,7 @@
             "loadError": "No se puede cargar el NFT",
             "noNFTs": "No se encontraron NFTs para esta dirección.",
             "address": {
-              "owned": "En esta billetera",
+              "owned": "En posesión",
               "other": "Otro"
             },
             "selected": {
@@ -222,8 +222,8 @@
       "ownershipWarning": {
         "title_one": "Tu billetera no controla {{name}}",
         "title_other": "Tu billetera no controla todos estos nombres",
-        "description_one": "Extender este nombre aplazará su expiración para la dirección que lo controla. Esto no le dará a tu billetera el control sobre él.",
-        "description_other": "Extender estos nombres aplazará su expiración para las direcciones que los controlan. Esto no le dará a tu billetera el control de ningún nombre que no controle ya."
+        "description_one": "Extender este nombre prolongará la duración del registro para la dirección que lo controla. Esto no le dará a tu billetera el control sobre él.",
+        "description_other": "Extender estos nombres prolongará la duración del registro para las direcciones que los controlan. Esto no le dará a tu billetera el control de ningún nombre que no controle ya."
       },
       "invoice": {
         "extension": "Extensión de {{time}}",
@@ -329,7 +329,7 @@
     },
     "deleteSubnameNotParentWarning": {
       "title": "No puedes recrear este subnombre",
-      "message": "Solo el {{ownershipTerm}} del nombre padre (<b>{{parentOwner}}</b>) puede recrear este subnombre. No podrás recrear este nombre tú mismo una vez que haya sido eliminado."
+      "message": "Solo la dirección que figura como {{ownershipTerm}} del nombre padre (<b>{{parentOwner}}</b>) puede recrear este subnombre. No podrás recrear este nombre tú mismo una vez que haya sido eliminado."
     },
     "selectPrimaryName": {
       "title": "Seleccionar un nombre primario",

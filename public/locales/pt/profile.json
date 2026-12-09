@@ -51,7 +51,7 @@
         }
       },
       "warnings": {
-        "wrappedDNS": "Os nomes DNS podem ser reivindicados a qualquer momento pelo endereço indicado nos respectivos registros DNS. Não adquira nomes DNS.",
+        "wrappedDNS": "Os nomes DNS podem ser reivindicados pelo proprietário DNS a qualquer momento. Não compre nomes DNS.",
         "offchain": "Os nomes off-chain não aparecem atualmente na sua lista de 'Nomes'. <a>Saiba mais</a>",
         "homoglyph": "Este nome contém caracteres não ASCII. Podem existir caracteres idênticos ou muito similares a outros, o que pode ser usado para enganar os leitores. <a>Saiba mais sobre homóglifos</a>"
       }
@@ -64,8 +64,8 @@
       "warning": {
         "ownerNotManager": "Sua carteira controla este nome, mas não administra seus registros. Isso pode ser involuntário se você recebeu recentemente este nome de outro endereço.",
         "managerNotParentOwner": "O endereço que controla <strong>{{parent}}</strong> pode alterar qual endereço controla este nome, assim como seus papéis e configurações. Não pode alterar o perfil.",
-        "managerNotDNSOwner": "Você é o Administrador deste nome, mas os registros DNS dele não indicam seu endereço. Os nomes DNS podem ser reivindicados a qualquer momento pelo endereço indicado nos respectivos registros DNS. Você pode enviar este nome a esse endereço ou atualizar o registro DNS para que corresponda.",
-        "dnsOwnerNotManager": "Você não pode fazer alterações neste nome porque os registros DNS dele indicam seu endereço, mas você não é o Administrador. Você pode sincronizar o administrador para corrigir isso."
+        "managerNotDNSOwner": "Você é o Administrador mas não o Proprietário DNS deste nome. Os nomes DNS podem ser reivindicados pelo Proprietário DNS a qualquer momento. Você pode enviar este nome ao Proprietário ou atualizar o registro DNS para que corresponda.",
+        "dnsOwnerNotManager": "Você não pode fazer alterações neste nome porque é o Proprietário DNS, mas não o Administrador. Você pode sincronizar o administrador para corrigir isso."
       },
       "sections": {
         "roles": {
@@ -103,7 +103,7 @@
         "owner": "O endereço que controla este nome. Ele não pode alterar o perfil.",
         "owner-emancipated": "O endereço que controla este nome.",
         "parent-owner": "O endereço que controla o pai deste nome ({{parent}}).",
-        "dns-owner": "O endereço que controla este nome, segundo os registros DNS. Ele não pode alterar o perfil.",
+        "dns-owner": "O proprietário deste nome, segundo os registros DNS. O proprietário não pode alterar o perfil.",
         "manager": "O endereço que pode alterar o perfil, as configurações e os editores do perfil.",
         "profile-editor": "Um endereço que só pode alterar o perfil.",
         "subname-manager": "Um endereço ou contrato responsável pelas renovações de subnomes.",

@@ -51,7 +51,7 @@
         }
       },
       "warnings": {
-        "wrappedDNS": "DNS 名称可以随时被其 DNS 记录所指定的地址收回。不要获取 DNS 名称。",
+        "wrappedDNS": "一个 DNS 的所有者可以随时收回他的 DNS 域名。不要购买 DNS 域名。",
         "offchain": "链下名称目前不会显示在您的“名称”列表中。<a>了解更多</a>",
         "homoglyph": "该名称包含非 ASCII 字符。有些字符可能看起来与其他字符相同或非常相似，这可能会用于欺骗用户。<a>了解更多关于同形文字的知识</a>"
       }
@@ -64,8 +64,8 @@
       "warning": {
         "ownerNotManager": "您的钱包控制此名称，但不管理其记录。如果您最近从其他地址收到此名称，这可能是非预期的。",
         "managerNotParentOwner": "控制 <strong>{{parent}}</strong> 的地址可以更改控制此名称的地址，以及此名称的角色和设置。该地址不能更改个人资料。",
-        "managerNotDNSOwner": "您是该名称的管理员，但其 DNS 记录未指定您的地址。DNS 名称可以随时被其 DNS 记录所指定的地址收回。您可以将此名称发送给该地址，或更新 DNS 记录以匹配。",
-        "dnsOwnerNotManager": "您不能更改此名称，因为其 DNS 记录指定的是您的地址，但您不是管理员。您可以同步管理员来修复此问题。"
+        "managerNotDNSOwner": "您是该名称的管理员但不是 DNS 所有者。DNS 名称可以随时被 DNS 所有者收回。您可以将此名称发送给所有者，或更新 DNS 记录以匹配。",
+        "dnsOwnerNotManager": "您不能更改此名称，因为您是 DNS 所有者但不是管理员。您可以同步管理员来修复此问题。"
       },
       "sections": {
         "roles": {
@@ -103,7 +103,7 @@
         "owner": "控制此名称的地址。该地址不能更改个人资料。",
         "owner-emancipated": "控制此名称的地址。",
         "parent-owner": "控制此名称的父名称 ({{parent}}) 的地址。",
-        "dns-owner": "控制此名称的地址，由 DNS 记录设置。该地址不能更改个人资料。",
+        "dns-owner": "此名称的所有者，由 DNS 记录设置。所有者不能更改个人资料。",
         "manager": "可以更改个人资料、设置和个人资料编辑者的地址。",
         "profile-editor": "只能更改个人资料的地址",
         "subname-manager": "负责子名称续期的地址或合约。",
@@ -298,8 +298,8 @@
         "label": "注册",
         "refreshDNS": "刷新 DNS",
         "dnsOwnerWarning": {
-          "isDnsOwner": "您不能更改该名称，因为其 DNS 记录指定的是您的地址，但您不是管理员。您可以通过同步管理员来修复此问题。",
-          "isManager": "您是该名称的管理员，但其 DNS 记录未指定您的地址。DNS 名称可以随时被其 DNS 记录所指定的地址收回。您可以将此名称发送给该地址，或是更新 DNS 记录以使其匹配。",
+          "isDnsOwner": "您不能更改该名称，因为您是 DNS 所有者，而不是管理员。您可以通过同步管理员来修复此问题。",
+          "isManager": "您是该名称的管理员，但不是 DNS 所有者。DNS 所有者可以随时收回他的 DNS 域名。您可以将该名称发送给所有者，或是通过更新 DNS 记录来匹配所有者。",
           "refreshDNS": "刷新 DNS",
           "syncManager": "同步管理员"
         }
@@ -373,8 +373,8 @@
     "descriptions": {
       "owner": "控制该名称",
       "controller": "控制该名称的所有记录",
-      "registrant": "控制该名称的 NFT",
-      "dnsOwner": "控制该 DNS 名称"
+      "registrant": "该 NFT 的所有者",
+      "dnsOwner": "该 DNS 域名的所有者"
     },
     "tabs": {
       "records": {
@@ -464,7 +464,7 @@
     "addressLength": "如果是地址，那它的长度应该是 42 个字符",
     "unsupportedTLD": "不支持该 TLD",
     "keyInUse": "{{value}} 已经在使用了",
-    "hasSubnames": "该名称有子名称",
+    "hasSubnames": "该名称拥有子名称",
     "permissionRevoked": "该名称撤销了执行此操作所需的权限。",
     "invalidJSON": "无效 JSON",
     "gracePeriod": "由于名称已过期，无法执行此操作",
