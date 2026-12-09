@@ -266,7 +266,7 @@
       "commitName": "Start timer to register name",
       "approveNameWrapper": "Approve the NameWrapper to manage your names",
       "approveSubnameRegistrar": "Approve the subname registrar to create subnames under your name",
-      "offerName": "Your key controls the name until the recipient claims it",
+      "offerName": "Your key controls the name until the other wallet claims it",
       "withdrawOfferRelayed": "{{holder}} signed this withdrawal. Your wallet sends it from the selected account, which pays its network fee.",
       "repairDesyncedName": "Sync the wrapped name expiry",
       "fuses": {

@@ -32,7 +32,7 @@
       },
       "holder": {
         "title": "Offer pending",
-        "description": "You offered this name to {{recipient}}. Your key controls it until they claim it.",
+        "description": "You offered this name to {{recipient}}. Your key controls it until that wallet claims it.",
         "action": "Withdraw offer"
       }
     },

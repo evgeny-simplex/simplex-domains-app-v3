@@ -227,12 +227,12 @@
     },
     "offerName": {
       "title": "Offer {{name}}",
-      "description": "The recipient takes {{name}} by claiming it on its page. Until then your key controls it, and you can withdraw the offer.",
+      "description": "The other wallet takes control of {{name}} by claiming it on its page. Until then your key controls it, and you can withdraw the offer.",
       "contract": "This is a contract. Once it takes the name, it can pass the name on only by offering it; otherwise the name stays with it until it lapses.",
-      "failed": "The current offer or the recipient's account could not be read, so the name cannot be offered now.",
+      "failed": "The current offer or the other wallet could not be read, so the name cannot be offered now.",
       "replaces": "This replaces your offer to {{recipient}}.",
       "relayed": "Your wallet asks {{holder}} to sign this offer, then sends it from the selected account, which pays its network fee.",
-      "recipient": "Who should receive this name? Enter their SNRC name or Ethereum address."
+      "recipient": "Which wallet should control this name? Enter its SNRC name or Ethereum address."
     },
     "claimName": {
       "title": "Claim {{name}}",
