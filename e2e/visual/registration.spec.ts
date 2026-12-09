@@ -216,7 +216,11 @@ test('registration of an owner listed before the commit', async ({ page, app }) 
   await matchDialog(page, 'refused-commit')
 })
 
-test('registration of an owner listed after the commit', async ({ page, app }) => {
+const registerAfterTheCommit = async (
+  page: Page,
+  app: App,
+  answer: (route: Route) => Promise<void>,
+) => {
   await setPublicSalesOpen(true)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
@@ -227,15 +231,97 @@ test('registration of an owner listed after the commit', async ({ page, app }) =
   await page.getByTestId('next-button').click()
   await completeRegistrationStep(page)
   await expect(page.getByTestId('wait-button')).toBeVisible()
-  await page.route(NAME_CHECK, refuseOwner)
+  await page.route(NAME_CHECK, answer)
   await advance(300n)
   await app.syncClock()
   await expect(page.getByTestId('finish-button')).toBeEnabled()
   await page.getByTestId('finish-button').click()
+}
+
+test('registration of an owner listed after the commit', async ({ page, app }) => {
+  await registerAfterTheCommit(page, app, refuseOwner)
   await expect(transactionDialog(page)).toContainText(OWNER_REFUSED)
   await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
   await matchDialog(page, 'refused-register', countdown(page))
   expect(await expiryOf('freshname')).toBe(0n)
+})
+
+test('registration after the commit while the name cannot be checked', async ({ page, app }) => {
+  await registerAfterTheCommit(page, app, (route) => route.abort())
+  await expect(transactionDialog(page)).toContainText(
+    `freshname.${TLD} could not be checked, and is checked again on the next block.`,
+  )
+  await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+  await matchDialog(page, 'unchecked-register', countdown(page))
+  expect(await expiryOf('freshname')).toBe(0n)
+})
+
+const UNDECLARED = "Confirm that sanctions don't apply to you."
+
+type StoredFlows = {
+  items: Record<string, { transactions: { data: { declaration?: number } }[] }>
+}
+
+const beginBeforeTheDeclaration = async (page: Page, app: App, commitFailed: boolean) => {
+  await setPublicSalesOpen(true)
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await acceptDeclaration(page)
+  await page.getByTestId('next-button').click()
+  await page.getByTestId('profile-submit-button').click()
+  await networkFeeEstimated(page)
+  await page.getByTestId('next-button').click()
+  await expect(transactionDialog(page)).toBeVisible()
+  await page.getByTestId('close-icon').click()
+  await expect(transactionDialog(page)).toBeHidden()
+  await page.evaluate((failed) => {
+    const registrations: { items: { declaration?: number }[] } = JSON.parse(
+      localStorage.getItem('registration-status')!,
+    )
+    const items = registrations.items.map(({ declaration, ...item }) => item)
+    localStorage.setItem('registration-status', JSON.stringify({ ...registrations, items }))
+    const flows: StoredFlows = JSON.parse(localStorage.getItem('tx-flow')!)
+    const undeclared = Object.fromEntries(
+      Object.entries(flows.items).map(([key, flow]) => [
+        key,
+        {
+          ...flow,
+          transactions: flow.transactions.map(({ data: { declaration, ...data }, ...tx }) => ({
+            ...tx,
+            data,
+            ...(failed && { stage: 'failed', hash: `0x${'ab'.repeat(32)}` }),
+          })),
+        },
+      ]),
+    )
+    localStorage.setItem('tx-flow', JSON.stringify({ ...flows, items: undeclared }))
+  }, commitFailed)
+  await app.goto(`/freshname.${TLD}/register`)
+}
+
+test('a registration begun before the declaration asks for it before its commit', async ({
+  page,
+  app,
+}) => {
+  await beginBeforeTheDeclaration(page, app, false)
+  await expect(page.getByTestId('declaration-accept')).not.toBeChecked()
+  await expect(page.getByTestId('start-timer-button')).toBeDisabled()
+  await matchScreen(page, 'undeclared-transactions.png')
+  await page.getByTestId('declaration-accept').dispatchEvent('click')
+  await expect(page.getByTestId('declaration-accept')).toHaveCount(0)
+  await expect(page.getByTestId('start-timer-button')).toBeEnabled()
+})
+
+test('the failed commit of a registration begun before the declaration is not sent again', async ({
+  page,
+  app,
+}) => {
+  await beginBeforeTheDeclaration(page, app, true)
+  await expect(page.getByTestId('retry-commit-button')).toBeVisible()
+  await page.getByRole('button', { name: 'Transaction Failed' }).click()
+  await expect(transactionDialog(page)).toContainText(UNDECLARED)
+  await expect(page.getByTestId('transaction-modal-failed-button')).toBeDisabled()
+  await matchDialog(page, 'undeclared-commit')
 })
 
 test('the sanctions restrictions shown from the declaration', async ({ page, app }) => {
