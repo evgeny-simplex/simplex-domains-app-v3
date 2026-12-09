@@ -8,6 +8,7 @@ import {
   createSubname,
   GRACE_PERIOD_DAYS,
   register,
+  setManager,
   setText,
   subnameHolderOf,
   textOf,
@@ -21,6 +22,7 @@ import {
   matchCompleteStage,
   matchDialog,
   matchScreen,
+  matchTooltip,
   matchTransactionDialog,
   showTab,
   test,
@@ -28,6 +30,7 @@ import {
 } from './fixtures'
 
 const HOLDER: User = 'user2'
+const MANAGER: User = 'user3'
 const LABEL = 'holdername'
 const NAME = `${LABEL}.${TLD}`
 const CHANNEL = 'https://smp6.simplex.im/c#visualtestchannellinkccccccccccccccccccccccc'
@@ -47,22 +50,22 @@ const matchTabs = async (page: Page, viewer: 'holder' | 'visitor') => {
   await expect(page.getByTestId('profile-section-simplex')).toContainText('SimpleX Channel')
   await matchScreen(page, `${viewer}-profile.png`)
 
-  await showTab(page, 'Records')
+  await showTab(page, 'records')
   await expect(page.getByTestId('text-amount')).toHaveText(/^2 /)
   await expect(page.getByRole('button', { name: 'Edit Records' })).toHaveCount(editors)
   await matchScreen(page, `${viewer}-records.png`)
 
-  await showTab(page, 'Ownership')
+  await showTab(page, 'ownership')
   await expect(page.getByTestId('expiry-panel-grace-period')).toBeVisible()
   await expect(page.getByTestId('expiry-action-extend')).toHaveCount(editors)
   await matchScreen(page, `${viewer}-ownership.png`)
 
-  await showTab(page, 'Subnames')
+  await showTab(page, 'subnames')
   await expect(page.getByTestId(`name-item-mobile.${NAME}`)).toBeVisible()
   await expect(page.getByTestId('add-subname-action')).toHaveCount(editors)
   await matchScreen(page, `${viewer}-subnames.png`)
 
-  await showTab(page, 'More')
+  await showTab(page, 'more')
   await expect(page.getByText('Resolver', { exact: true })).toBeVisible()
   await matchScreen(page, `${viewer}-more.png`)
 }
@@ -72,6 +75,8 @@ test('name page of the holder', async ({ page, app }) => {
   await app.open(`/${NAME}`, { accounts: [HOLDER] })
   await expect(page.getByTestId('profile-actions')).toBeVisible()
   await matchTabs(page, 'holder')
+  await showTab(page, 'ownership')
+  await matchTooltip(page, page.getByTestId('role-tag-owner'), 'holder-owner-tooltip.png')
 })
 
 test('name page of a visitor', async ({ page, app }) => {
@@ -87,7 +92,7 @@ test('name page in its grace period', async ({ page, app }) => {
   await app.open(`/${NAME}`, { accounts: [HOLDER] })
   await expect(page.getByTestId('profile-section-simplex')).toContainText('SimpleX Channel')
   await matchScreen(page, 'grace-period-profile.png')
-  await showTab(page, 'Ownership')
+  await showTab(page, 'ownership')
   await expect(page.getByTestId('expiry-panel-grace-period')).toBeVisible()
   await expect(page.getByTestId('expiry-action-extend')).toBeVisible()
   await matchScreen(page, 'grace-period-ownership.png')
@@ -100,6 +105,17 @@ test('name page after its grace period', async ({ page, app }) => {
   await expect(page.getByText(`Register ${NAME}`, { exact: true })).toBeVisible()
   await expect(page.getByTestId('public-sales-closed')).toBeVisible()
   await matchScreen(page, 'expired.png')
+  await page.getByText('View Profile', { exact: true }).click()
+  await expect(page.getByTestId('owner-profile-button-name.owner')).toBeVisible()
+  await matchScreen(page, 'expired-profile.png')
+})
+
+test('ownership tab of a holder whose name another address manages', async ({ page, app }) => {
+  await register(LABEL, HOLDER)
+  await setManager(NAME, HOLDER, MANAGER)
+  await app.open(`/${NAME}?tab=ownership`, { accounts: [HOLDER] })
+  await expect(page.getByText(/This may be unintended/)).toBeVisible()
+  await matchScreen(page, 'holder-not-manager.png')
 })
 
 test('editing the SimpleX links', async ({ page, app }) => {

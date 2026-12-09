@@ -295,6 +295,13 @@ const scrollDialog = (page: Page, edge: 'top' | 'end') =>
     return true
   }, edge)
 
+export const matchTooltip = async (page: Page, anchor: Locator, name: string) => {
+  await rpcSettled(page)
+  await anchor.hover()
+  await expect(page.locator('[data-testid="popoverContainer"]:visible')).toHaveCSS('opacity', '1')
+  await expect(page).toHaveScreenshot(name)
+}
+
 export const matchDialog = async (page: Page, name: string, mask: Locator[] = []) => {
   const scrollable = await scrollDialog(page, 'top')
   await matchAtTop(page, `${name}.png`, { mask })
@@ -372,8 +379,8 @@ export const closeTransactionDialog = async (page: Page) => {
 }
 
 export const showTab = async (page: Page, tab: string) => {
-  await page.getByRole('button', { name: tab, exact: true }).click()
-  await expect(page).toHaveURL(new RegExp(`tab=${tab.toLowerCase()}`))
+  await page.locator(`button[data-testid="${tab}-tab"]`).click()
+  await expect(page).toHaveURL(new RegExp(`tab=${tab}`))
 }
 
 export { expect }
