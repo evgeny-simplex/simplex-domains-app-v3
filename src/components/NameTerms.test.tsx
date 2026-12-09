@@ -98,14 +98,16 @@ describe('DeclarationCheck', () => {
   it('declares with the box and its text', async () => {
     const setDeclared = vi.fn()
     render(<DeclarationCheck declared={false} setDeclared={setDeclared} />)
-    await userEvent.click(screen.getByText("I confirm that sanctions don't apply to me."))
+    const text = screen.getByRole('button', { name: 'sanctions' }).parentElement!
+    expect(text).toHaveTextContent("I confirm that sanctions don't apply to me.")
+    await userEvent.click(text)
     expect(setDeclared).toHaveBeenCalledWith(true)
   })
 
-  it('shows the restrictions with their version from the line under the box, leaving the box as it is', async () => {
+  it('shows the restrictions with their version from the word sanctions, leaving the box as it is', async () => {
     const setDeclared = vi.fn()
     render(<DeclarationCheck declared={false} setDeclared={setDeclared} />)
-    await userEvent.click(screen.getByRole('button', { name: 'View sanctions restrictions' }))
+    await userEvent.click(screen.getByRole('button', { name: 'sanctions' }))
     const restrictions = await screen.findByTestId('sanctions-restrictions')
     expect(screen.getByText('Sanctions restrictions')).toBeVisible()
     expect(screen.getByText('Version 1')).toBeVisible()
