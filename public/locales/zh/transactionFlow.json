@@ -369,7 +369,7 @@
               "label": "名称",
               "expires": "过期时间 {{date}}"
             },
-            "recipient": "接收方",
+            "recipient": "钱包",
             "options": {
               "label": "选项",
               "title": "重置个人资料",
@@ -389,7 +389,7 @@
         },
         "confirmation": {
           "title": "发送名称",
-          "description": "发送此名称会将其控制权转移给接收方。",
+          "description": "发送此名称会将其控制权交给另一个钱包。",
           "warning": "您将失去修改、接收付款或将其用作主名称的能力。",
           "learnMore": "了解更多关于发送名称的信息"
         }

@@ -369,7 +369,7 @@
               "label": "Nombre",
               "expires": "Expira {{date}}"
             },
-            "recipient": "Destinatario",
+            "recipient": "Billetera",
             "options": {
               "label": "Opciones",
               "title": "Restablecer perfil",
@@ -389,7 +389,7 @@
         },
         "confirmation": {
           "title": "Enviando nombre",
-          "description": "Enviar este nombre transfiere su control al destinatario.",
+          "description": "Enviar este nombre da su control a la otra billetera.",
           "warning": "Perderás la capacidad de modificarlo, recibir pagos o usarlo como tu nombre primario.",
           "learnMore": "Más información sobre enviar nombres"
         }

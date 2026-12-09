@@ -430,7 +430,7 @@
               "label": "Name",
               "expires": "Expires {{date}}"
             },
-            "recipient": "Recipient",
+            "recipient": "Wallet",
             "options": {
               "label": "Options",
               "title": "Reset profile",
@@ -450,7 +450,7 @@
         },
         "confirmation": {
           "title": "Sending name",
-          "description": "Sending this name transfers control of it to the recipient.",
+          "description": "Sending this name gives control of it to the other wallet.",
           "warning": "You will lose the ability to modify, receive payments, or use it as your primary name.",
           "learnMore": "Learn about sending names"
         }
