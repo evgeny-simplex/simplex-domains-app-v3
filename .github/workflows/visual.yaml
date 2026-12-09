@@ -2,7 +2,7 @@ name: Visual
 
 on:
   push:
-    branches: [simplex]
+    branches: [simplex, ep/names-wording-preview]
   pull_request:
   workflow_dispatch:
     inputs:
