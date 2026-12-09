@@ -1,9 +1,9 @@
 import Markdown from 'markdown-to-jsx'
-import { ComponentPropsWithoutRef, useEffect, useRef, useState } from 'react'
+import { ComponentPropsWithoutRef, useState } from 'react'
 import styled, { css } from 'styled-components'
 import { match, P } from 'ts-pattern'
 
-import { Button, Checkbox, CheckboxRow, Dialog, Helper, Typography } from '@ensdomains/thorin'
+import { Button, CheckboxRow, Dialog, Helper, Typography } from '@ensdomains/thorin'
 
 import { Outlink } from '@app/components/Outlink'
 import { SANCTIONS_DECLARATION_VERSION } from '@app/constants/simplex'
@@ -74,10 +74,10 @@ const TermsBox = styled.div(
 
 const RestrictionsButton = styled.button(
   ({ theme }) => css`
+    align-self: flex-start;
     padding: 0;
     border: none;
     background: none;
-    font: inherit;
     color: ${theme.colors.accent};
     cursor: pointer;
   `,
@@ -140,22 +140,9 @@ const SanctionsRestrictions = ({ open, onClose }: { open: boolean; onClose: () =
 const DeclarationRow = styled.div(
   ({ theme }) => css`
     display: flex;
-    align-items: center;
-    gap: ${theme.space['3']};
+    flex-direction: column;
+    gap: ${theme.space['2']};
     width: 100%;
-  `,
-)
-
-const DeclarationText = styled.label(
-  ({ theme }) => css`
-    flex: 1;
-    color: ${theme.colors.textPrimary};
-    font-size: ${theme.fontSizes.body};
-    line-height: ${theme.lineHeights.body};
-    cursor: pointer;
-    @media (max-width: ${theme.breakpoints.sm}px) {
-      font-size: ${theme.fontSizes.small};
-    }
   `,
 )
 
@@ -167,35 +154,23 @@ export const DeclarationCheck = ({
   setDeclared: (declared: boolean) => void
 }) => {
   const [restrictionsOpen, setRestrictionsOpen] = useState(false)
-  const box = useRef<HTMLInputElement>(null)
-  const [boxId, setBoxId] = useState<string>()
-  useEffect(() => setBoxId(box.current?.id), [])
   return (
     <DeclarationRow>
-      <div>
-        <Checkbox
-          ref={box}
-          data-testid="declaration-accept"
-          label="I confirm that sanctions don't apply to me."
-          hideLabel
-          checked={declared}
-          onChange={(e) => setDeclared(e.target.checked)}
-        />
-      </div>
-      <DeclarationText htmlFor={boxId}>
-        I confirm that{' '}
-        <RestrictionsButton
-          type="button"
-          data-testid="sanctions-restrictions-button"
-          onClick={(e) => {
-            e.preventDefault()
-            setRestrictionsOpen(true)
-          }}
-        >
-          sanctions
-        </RestrictionsButton>{' '}
-        don&apos;t apply to me.
-      </DeclarationText>
+      <CheckboxRow
+        data-testid="declaration-accept"
+        label="I confirm that sanctions don't apply to me."
+        checked={declared}
+        onChange={(e) => setDeclared(e.target.checked)}
+      />
+      <RestrictionsButton
+        type="button"
+        data-testid="sanctions-restrictions-button"
+        onClick={() => setRestrictionsOpen(true)}
+      >
+        <Typography fontVariant="smallBold" color="blue">
+          View sanctions restrictions
+        </Typography>
+      </RestrictionsButton>
       <SanctionsRestrictions open={restrictionsOpen} onClose={() => setRestrictionsOpen(false)} />
     </DeclarationRow>
   )
