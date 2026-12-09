@@ -12,7 +12,7 @@
   "otherRecords": "Other Records",
   "verifications": "Verifications",
   "editProfile": "Edit Profile",
-  "ownership": "Ownership",
+  "ownership": "Registration",
   "viewDetails": "View Details",
   "banner": {
     "empty": {
@@ -27,17 +27,17 @@
     "offer": {
       "recipient": {
         "title": "{{name}} has been offered to you",
-        "description": "{{holder}} offered you this name. It becomes yours only when you claim it.",
+        "description": "{{holder}} offered you this name. Your key controls it only once you claim it.",
         "action": "Review and claim"
       },
       "holder": {
         "title": "Offer pending",
-        "description": "You offered this name to {{recipient}}. It stays yours until they claim it.",
+        "description": "You offered this name to {{recipient}}. Your key controls it until they claim it.",
         "action": "Withdraw offer"
       }
     },
     "renew": {
-      "notHolder": "Connect the wallet that holds this name to extend it."
+      "notHolder": "Connect the wallet that controls this name to extend it."
     },
     "desynced": {
       "title": "Name misconfigured",
@@ -82,9 +82,9 @@
       "name": "Records"
     },
     "ownership": {
-      "name": "Ownership",
+      "name": "Registration",
       "warning": {
-        "ownerNotManager": "You are the owner but not the manager. This may be unintended if you’ve recently recieved this name from another address.",
+        "ownerNotManager": "Your wallet controls this name, but does not manage its records. This may be unintended if you’ve recently received this name from another address.",
         "managerNotParentOwner": "The owner of <strong>{{parent}}</strong> can change ownership, roles, and settings. They cannot change the profile.",
         "managerNotDNSOwner": "You are the Manager but not DNS Owner of this name. DNS names can be reclaimed by the DNS Owner at any time. You can send this name to the Owner, or update the DNS record to match.",
         "dnsOwnerNotManager": "You cannot make changes to this name because you are the DNS Owner, but not the Manager. You can sync the manager to fix this."
@@ -106,7 +106,7 @@
             },
             "dispute-period": {
               "title": "Dispute period ends",
-              "tooltip": "Until then, the registration can be ended if a payment for it is disputed, reversed or refunded in full, and the name can't be extended.",
+              "tooltip": "Until then, the registration can be ended if the payment is disputed, reversed or refunded in full, and the name can't be extended.",
               "unknown": "The dispute period of this name could not be read."
             },
             "registration": {
@@ -127,7 +127,7 @@
         }
       },
       "tooltips": {
-        "owner": "The owner of this name. The owner cannot change the profile.",
+        "owner": "The address that controls this name. It cannot change the profile.",
         "owner-emancipated": "The owner of this name.",
         "parent-owner": "The owner of this name's parent ({{parent}}).",
         "dns-owner": "The owner of this name, as set by DNS records. The owner cannot change the profile.",

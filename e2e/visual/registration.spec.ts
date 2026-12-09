@@ -128,7 +128,7 @@ test('re-registration of a name after its grace period', async ({ page, app }) =
 test('pricing while public sales are closed', async ({ page, app }) => {
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await expect(page.getByTestId('public-sales-closed')).toContainText(
-    'Public sales are not open yet',
+    'Registration is not open yet.',
   )
   await matchScreen(page, 'sales-closed.png')
 })

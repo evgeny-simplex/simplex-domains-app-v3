@@ -106,9 +106,10 @@ const LabelGuess = () => {
     <GuessCard>
       <Typography weight="bold">Identify a hashed name</Typography>
       <Typography fontVariant="small">
-        Entries that appear as <code>[hex].{tld}</code> are names the chain knows you own
-        but whose human label the dApp hasn't seen yet (no subgraph). Type a label you think
-        is yours — if it matches one of the hashes above it'll display by name on refresh.
+        Entries that appear as <code>[hex].{tld}</code> are names the chain knows your key
+        controls but whose human label the dApp hasn't seen yet (no subgraph). Type a label you
+        think you registered — if it matches one of the hashes above it'll display by name on
+        refresh.
       </Typography>
       <GuessRow>
         <GuessInput

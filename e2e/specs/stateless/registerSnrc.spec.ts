@@ -90,6 +90,6 @@ test('SNRC: register a .testing name end-to-end', async ({
   })
 
   await test.step('completion screen confirms ownership', async () => {
-    await expect(page.getByText(`You are now the owner of ${name}`)).toBeVisible({ timeout: 60000 })
+    await expect(page.getByText(`You registered ${name}`)).toBeVisible({ timeout: 60000 })
   })
 })

@@ -277,7 +277,7 @@ test.describe.serial('normal registration', () => {
     })
 
     await test.step('should redirect to completion page ', async () => {
-      await expect(page.getByText(`You are now the owner of ${name}`)).toBeVisible()
+      await expect(page.getByText(`You registered ${name}`)).toBeVisible()
 
       // calculate date one year from now
       const date = await page.evaluate(() => {
@@ -293,7 +293,7 @@ test.describe.serial('normal registration', () => {
 
       // should show the correct details on completion
       await expect(page.getByTestId('invoice-item-0-amount')).toHaveText(/0.0032 ETH/)
-      await expect(page.getByTestId('invoice-item-0')).toHaveText(/1 year registration/)
+      await expect(page.getByTestId('invoice-item-0')).toHaveText(/Name active for 1 year/)
       await expect(page.getByTestId('invoice-item-expiry')).toHaveText(/Name expires/)
       await expect(page.getByTestId('invoice-item-expiry-date')).toHaveText(`${formattedDate}`)
     })
@@ -608,7 +608,7 @@ test('should allow normal registration, from disconnected to connected state', a
   })
 
   await test.step('should redirect to completion page ', async () => {
-    await expect(page.getByText(`You are now the owner of ${name}`)).toBeVisible()
+    await expect(page.getByText(`You registered ${name}`)).toBeVisible()
 
     // calculate date one year from now
     const date = await page.evaluate(() => {
@@ -624,7 +624,7 @@ test('should allow normal registration, from disconnected to connected state', a
 
     // should show the correct details on completion
     await expect(page.getByTestId('invoice-item-0-amount')).toHaveText(/0.0032 ETH/)
-    await expect(page.getByTestId('invoice-item-0')).toHaveText(/1 year registration/)
+    await expect(page.getByTestId('invoice-item-0')).toHaveText(/Name active for 1 year/)
     await expect(page.getByTestId('invoice-item-expiry')).toHaveText(/Name expires/)
     await expect(page.getByTestId('invoice-item-expiry-date')).toHaveText(`${formattedDate}`)
   })
@@ -949,7 +949,7 @@ test('should allow registering with a specific date', async ({ page, login, make
 
   await test.step('should have a correct default date', async () => {
     expect(calendar).toHaveValue(dateToDateInput(oneYearLater))
-    expect(page.getByText('1 year registration', { exact: true })).toBeVisible()
+    expect(page.getByText('Name active for 1 year', { exact: true })).toBeVisible()
   })
 
   await test.step('should set a date', async () => {
@@ -966,7 +966,7 @@ test('should allow registering with a specific date', async ({ page, login, make
       dateToDateInput(twoYearsAndHalfLater),
     )
 
-    expect(page.getByText('2 years, 6 months registration', { exact: true })).toBeVisible()
+    expect(page.getByText('Name active for 2 years, 6 months', { exact: true })).toBeVisible()
   })
 
   // should have payment choice ethereum checked and show primary name setting as checked
@@ -1032,7 +1032,7 @@ test('should allow registering a premium name with a specific date with referrer
       dateToDateInput(twoYearsAndHalfLater),
     )
 
-    expect(page.getByText('2 years, 6 months registration', { exact: true })).toBeVisible()
+    expect(page.getByText('Name active for 2 years, 6 months', { exact: true })).toBeVisible()
   })
 
   await page.getByTestId('payment-choice-ethereum').click()
@@ -1120,7 +1120,7 @@ test('should allow registering a premium name for two months', async ({
 
     await expect(page.getByTestId('calendar-date')).toHaveValue(dateToDateInput(twoMonthsLater))
 
-    expect(page.getByText(/2 months .* registration/)).toBeVisible()
+    expect(page.getByText(/Name active for 2 months/)).toBeVisible()
   })
 
   await page.getByTestId('payment-choice-ethereum').click()
@@ -1203,7 +1203,7 @@ test('should not allow registering a premium name for less than 28 days', async 
 
     await expect(page.getByTestId('calendar-date')).toHaveValue(dateToDateInput(set28days))
 
-    expect(page.getByText('28 days registration', { exact: true })).toBeVisible()
+    expect(page.getByText('Name active for 28 days', { exact: true })).toBeVisible()
   })
 
   await page.getByTestId('payment-choice-ethereum').click()
@@ -1278,7 +1278,7 @@ test('should allow normal registration for a month', async ({
     await calendar.fill(dateToDateInput(oneMonthLater))
 
     await expect(page.getByTestId('calendar-date')).toHaveValue(dateToDateInput(oneMonthLater))
-    await expect(page.getByText(/1 month .* registration/)).toBeVisible()
+    await expect(page.getByText(/Name active for 1 month/)).toBeVisible()
   })
 
   // should have payment choice ethereum checked and show primary name setting as checked
@@ -1413,7 +1413,7 @@ test('should not allow normal registration less than 28 days', async ({
     await calendar.fill(dateToDateInput(minDaysLater))
 
     await expect(page.getByTestId('calendar-date')).toHaveValue(dateToDateInput(minDaysLater))
-    expect(page.getByText('28 days registration', { exact: true })).toBeVisible()
+    expect(page.getByText('Name active for 28 days', { exact: true })).toBeVisible()
   })
 
   // should have payment choice ethereum checked and show primary name setting as checked
@@ -1746,7 +1746,7 @@ test('should display correct price and gas estimate when registering a premium n
 
     await expect(page.getByTestId('calendar-date')).toHaveValue(dateToDateInput(twoMonthsLater))
 
-    expect(page.getByText(/2 months .* registration/)).toBeVisible()
+    expect(page.getByText(/Name active for 2 months/)).toBeVisible()
   })
   await expect(page.getByTestId('invoice-item-2-amount')).toBeVisible()
   const estimate = await registrationPage.getGas()
@@ -1811,7 +1811,7 @@ test('should allow registering a premium name for two months, user should connec
 
     await expect(page.getByTestId('calendar-date')).toHaveValue(dateToDateInput(twoMonthsLater))
 
-    expect(page.getByText(/2 months .* registration/)).toBeVisible()
+    expect(page.getByText(/Name active for 2 months/)).toBeVisible()
   })
 
   await login.connect()

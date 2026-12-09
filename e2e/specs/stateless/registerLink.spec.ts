@@ -86,7 +86,7 @@ test('SNRC: a register link greets with its links and terms, accepting them goes
   await test.step('confirm the registration transaction', async () => {
     await page.getByTestId('finish-button').click()
     await transactionModal.confirm()
-    await expect(page.getByText(`You are now the owner of ${name}`)).toBeVisible({
+    await expect(page.getByText(`You registered ${name}`)).toBeVisible({
       timeout: 60000,
     })
   })

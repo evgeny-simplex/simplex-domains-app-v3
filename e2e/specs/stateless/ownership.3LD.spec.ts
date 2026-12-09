@@ -58,9 +58,12 @@ test.describe('Unwrapped 3LD, Unwrapped 2LD - Parent Owner and Manager', () => {
 
     await transactionModal.autoComplete()
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -143,9 +146,12 @@ test.describe('Unwrapped 3LD, Unwrapped 2LD - Parent Owner and Manager', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -248,9 +254,12 @@ test.describe('Unwrapped 3LD - Unwrapped 2LD - Manager only', () => {
 
     await transactionModal.autoComplete()
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -333,9 +342,12 @@ test.describe('Unwrapped 3LD - Unwrapped 2LD - Manager only', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -438,9 +450,12 @@ test.describe('Unwrapped 3LD - Unwrapped 2LD - Parent Owner only', () => {
 
     await transactionModal.autoComplete()
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -524,9 +539,12 @@ test.describe('Unwrapped 3LD - Unwrapped 2LD - Parent Owner only', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -634,9 +652,12 @@ test.describe('Wrapped 3LD, Wrapped 2LD - Parent Owner and Manager', () => {
 
     await transactionModal.autoComplete()
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
 
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
@@ -721,9 +742,12 @@ test.describe('Wrapped 3LD, Wrapped 2LD - Parent Owner and Manager', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -828,9 +852,12 @@ test.describe('Wrapped 3LD, Wrapped 2LD - Manager Only', () => {
 
     await transactionModal.autoComplete()
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
 
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
@@ -915,9 +942,12 @@ test.describe('Wrapped 3LD, Wrapped 2LD - Manager Only', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -1020,9 +1050,12 @@ test.describe('Wrapped 3LD - Wrapped 2LD - Parent Owner only', () => {
 
     await transactionModal.autoComplete()
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -1106,9 +1139,12 @@ test.describe('Wrapped 3LD - Wrapped 2LD - Parent Owner only', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -1215,9 +1251,12 @@ test.describe('Wrapped 3LD, Unwrapped 2LD - Manager only', () => {
 
     await transactionModal.autoComplete()
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -1302,9 +1341,12 @@ test.describe('Wrapped 3LD, Unwrapped 2LD - Manager only', () => {
 
     await editRolesModal.saveButton.click()
     await transactionModal.autoComplete()
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('manager', {
       timeout: 15000,
     })
@@ -1490,9 +1532,12 @@ test.describe('Wrapped & Emancipated 3LD, Wrapped 2LD - Parent Owner and Manager
 
     await transactionModal.autoComplete()
 
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
 
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('manager', {
       timeout: 15000,
@@ -1578,9 +1623,12 @@ test.describe('Wrapped & Emancipated 3LD, Wrapped 2LD - Parent Owner and Manager
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).not.toContainText('manager', {
       timeout: 15000,
     })
-    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('owner', {
-      timeout: 15000,
-    })
+    await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText(
+      'controls name',
+      {
+        timeout: 15000,
+      },
+    )
     await expect(ownershipPage.roleRow(accounts.getAddress('user3'))).toContainText('ETH record', {
       timeout: 15000,
     })

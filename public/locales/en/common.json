@@ -119,8 +119,8 @@
     "registrant": "Registrant",
     "controller": "Controller",
     "dnsOwner": "DNS Owner",
-    "owner": "Owner",
-    "notOwned": "Not Owned",
+    "owner": "Wallet",
+    "notOwned": "Not registered",
     "manager": "Manager",
     "all": "All Names",
     "copy": "Copy name",
@@ -266,7 +266,7 @@
       "commitName": "Start timer to register name",
       "approveNameWrapper": "Approve the NameWrapper to manage your names",
       "approveSubnameRegistrar": "Approve the subname registrar to create subnames under your name",
-      "offerName": "The name stays yours until the recipient claims it",
+      "offerName": "Your key controls the name until the recipient claims it",
       "withdrawOfferRelayed": "{{holder}} signed this withdrawal. Your wallet sends it from the selected account, which pays its network fee.",
       "repairDesyncedName": "Sync the wrapped name expiry",
       "fuses": {
@@ -298,7 +298,7 @@
       "resolver": "Resolver",
       "records": "Records",
       "record": "Record",
-      "owner": "Owner"
+      "owner": "Register to"
     },
     "itemValue": {
       "records_one": "{{count}} record",
@@ -380,14 +380,14 @@
       "gracePeriod": "Grace Period",
       "premium": "Temporary Premium",
       "available": "Available",
-      "notOwned": "Not Owned",
+      "notOwned": "Not registered",
       "notImported": "Not Imported",
       "short": "Too Short",
       "default": "Invalid",
       "invalid": "Invalid",
       "unsupportedTLD": "Not Supported",
       "imported": "Imported",
-      "owned": "Owned",
+      "owned": "Registered",
       "offChain": "View",
       "desynced": "Out of sync"
     }
@@ -403,7 +403,7 @@
   },
   "roles": {
     "owner": {
-      "title": "owner",
+      "title": "controls name",
       "description": "The address that owns this name."
     },
     "dns-owner": {

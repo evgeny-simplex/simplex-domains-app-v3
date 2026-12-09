@@ -92,7 +92,7 @@ test('SNRC: register 2LD + subname (both with simplex.contact), then transfer th
     await expect(page.getByTestId('finish-button')).toBeEnabled({ timeout: 30000 })
     await page.getByTestId('finish-button').click()
     await transactionModal.confirm()
-    await expect(page.getByText(`You are now the owner of ${name}`)).toBeVisible({ timeout: 60000 })
+    await expect(page.getByText(`You registered ${name}`)).toBeVisible({ timeout: 60000 })
   })
 
   await test.step('add simplex.contact to the 2LD', async () => {
