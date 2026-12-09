@@ -27,6 +27,7 @@ import {
   expect,
   matchCompleteStage,
   matchDialog,
+  matchDialogAt,
   matchScreen,
   matchTooltip,
   matchTransactionDialog,
@@ -238,6 +239,7 @@ test('claiming a name with subnodes outside the subname registrar', async ({ pag
   await expect(page.getByTestId('terms-text')).toContainText(TERMS_TITLE)
   await expect(page.getByTestId('claim-name-subnodes').locator(':scope > li')).toHaveCount(3)
   await matchDialog(page, 'subnodes-claim')
+  await matchDialogAt(page, page.getByTestId('claim-name-subnodes'), 'subnodes-claim-list.png')
 })
 
 test('extending a name as its holder', async ({ page, app }) => {

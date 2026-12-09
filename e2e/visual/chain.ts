@@ -107,7 +107,6 @@ const registrarAbi = parseAbi([
 ])
 const registryAbi = parseAbi([
   'function setApprovalForAll(address operator, bool approved)',
-  'function setOwner(bytes32 node, address owner)',
   'function setSubnodeRecord(bytes32 node, bytes32 label, address owner, address resolver, uint64 ttl)',
 ])
 const resolverAbi = parseAbi([
@@ -330,16 +329,6 @@ export const expiryOf = (label: string) =>
 
 export const advancePastExpiry = async (label: string, days: bigint) =>
   advance((await expiryOf(label)) - (await latestTimestamp()) + days * ONE_DAY)
-
-export const setManager = async (name: string, holder: User, manager: User) =>
-  confirm(
-    await walletOf(holder).writeContract({
-      address: CONTRACTS.ENSRegistry,
-      abi: registryAbi,
-      functionName: 'setOwner',
-      args: [namehash(name), accountOf(manager).address],
-    }),
-  )
 
 export const setText = async (name: string, holder: User, key: string, value: string) =>
   confirm(
