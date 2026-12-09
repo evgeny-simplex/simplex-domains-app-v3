@@ -107,9 +107,9 @@
     "expiry": "到期",
     "parent": "父名称",
     "noParent": "无父名称",
-    "registrant": "注册人",
+    "registrant": "钱包",
     "controller": "管理员",
-    "dnsOwner": "DNS 所有者",
+    "dnsOwner": "DNS 钱包",
     "owner": "钱包",
     "notOwned": "未注册",
     "manager": "管理员",
@@ -149,7 +149,7 @@
     "send": "发送",
     "transfer": "转移",
     "sendManager": "发送管理权",
-    "sendOwner": "发送所有权",
+    "sendOwner": "发送控制权",
     "renew": "为 {{name}} 续期"
   },
   "address": {
@@ -230,7 +230,7 @@
       "removeVerificationRecord": "移除验证记录"
     },
     "info": {
-      "sendName": "设置名称的管理员和注册人",
+      "sendName": "设置名称的管理员和控制它的地址",
       "migrateProfile": "将现有记录设置到新的解析器上",
       "migrateProfileWithReset": "将现有记录设置到新的解析器上",
       "migrateProfileWithSync": "将现有记录设置到新的解析器上",
@@ -241,7 +241,7 @@
       "setPrimaryName": "为您的地址设置主名称",
       "updateEthAddress": "将该地址更新到 ETH 地址记录",
       "updateEthAddressOnLatestResolver": "在最新的解析器上更新 ETH 地址",
-      "testSendName": "设置该名称的管理员和注册人",
+      "testSendName": "设置该名称的管理员和控制它的地址",
       "createSubname": "在该名称上创建子名称",
       "burnFuses": "烧毁选中的权限，直到名称过期",
       "commitName": "启动注册名称的计时器",
@@ -376,15 +376,15 @@
   "roles": {
     "owner": {
       "title": "控制该名称",
-      "description": "拥有这个名字的地址。"
+      "description": "控制此名称的地址。"
     },
     "dns-owner": {
-      "title": "DNS 所有者",
-      "description": "拥有这个名字的地址。"
+      "title": "通过 DNS 控制",
+      "description": "控制此名称的地址。"
     },
     "parent-owner": {
-      "title": "父级所有者",
-      "description": "拥有该名称父节点的地址。"
+      "title": "控制父名称",
+      "description": "控制此名称父名称的地址。"
     },
     "manager": {
       "title": "管理员",
@@ -414,7 +414,7 @@
   "verificationErrorDialog": {
     "title": "验证失败",
     "resolverRequired": "需要一个有效的解析器来完成验证过程",
-    "ownerNotManager": "您必须以该名称的管理员连接才能设置验证记录。您可以在所有权选项卡下查看和更新管理员。",
+    "ownerNotManager": "您必须以该名称的管理员连接才能设置验证记录。您可以在“注册”选项卡下查看和更新管理员。",
     "wrongAccount": "您必须以 <strong>{{ nameOrAddress }}</strong> 的身份连接才能设置验证记录。",
     "default": "我们无法验证您的账户。请返回 Dentity 重试。"
   }

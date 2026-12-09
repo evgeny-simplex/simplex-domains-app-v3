@@ -44,14 +44,14 @@
         },
         "reclaim": {
           "label": "Volver a crear nombre",
-          "warning": "Este subnombre ha expirado y no está en propiedad. Puedes volver a crearlo."
+          "warning": "Este subnombre ha expirado y ninguna billetera lo controla. Puedes volver a crearlo."
         },
         "verifyProfile": {
           "label": "Verificaciones"
         }
       },
       "warnings": {
-        "wrappedDNS": "Los nombres DNS pueden ser reclamados por el Propietario DNS en cualquier momento. No compres nombres DNS.",
+        "wrappedDNS": "Los nombres DNS pueden ser reclamados en cualquier momento por la dirección que indican sus registros DNS. No adquieras nombres DNS.",
         "offchain": "Los nombres offchain no aparecen actualmente en tu lista de 'Nombres'. <a>Más información</a>",
         "homoglyph": "Este nombre contiene caracteres no ASCII. Podrían existir caracteres idénticos o muy similares a otros, lo cual puede usarse para engañar a los lectores. <a>Más información sobre homoglifos</a>"
       }
@@ -63,9 +63,9 @@
       "name": "Registro del nombre",
       "warning": {
         "ownerNotManager": "Tu billetera controla este nombre, pero no administra sus registros. Esto podría ser involuntario si recibiste recientemente este nombre de otra dirección.",
-        "managerNotParentOwner": "El Propietario de <strong>{{parent}}</strong> puede cambiar la propiedad, los roles y la configuración. No puede cambiar el perfil.",
-        "managerNotDNSOwner": "Eres el Administrador pero no el Propietario DNS de este nombre. Los nombres DNS pueden ser reclamados por el Propietario DNS en cualquier momento. Puedes enviar este nombre al Propietario o actualizar el registro DNS para que coincida.",
-        "dnsOwnerNotManager": "No puedes hacer cambios en este nombre porque eres el Propietario DNS, pero no el Administrador. Puedes sincronizar el administrador para corregir esto."
+        "managerNotParentOwner": "La dirección que controla <strong>{{parent}}</strong> puede cambiar qué dirección controla este nombre, sus roles y su configuración. No puede cambiar el perfil.",
+        "managerNotDNSOwner": "Eres el Administrador de este nombre, pero sus registros DNS no indican tu dirección. Los nombres DNS pueden ser reclamados en cualquier momento por la dirección que indican sus registros DNS. Puedes enviar este nombre a esa dirección o actualizar el registro DNS para que coincida.",
+        "dnsOwnerNotManager": "No puedes hacer cambios en este nombre porque sus registros DNS indican tu dirección, pero no eres el Administrador. Puedes sincronizar el administrador para corregir esto."
       },
       "sections": {
         "roles": {
@@ -96,14 +96,14 @@
         "contract": {
           "title": "Dirección del contrato",
           "tooltip": "La dirección del contrato que habilita los nombres ENS envueltos (Wrapped).",
-          "warning": "Algunas aplicaciones pueden mostrar la dirección del contrato como el propietario. Esto no afecta tu propiedad."
+          "warning": "Algunas aplicaciones pueden mostrar la dirección del contrato como la dirección que controla este nombre. Esto no afecta tu control sobre él."
         }
       },
       "tooltips": {
         "owner": "La dirección que controla este nombre. No puede cambiar el perfil.",
-        "owner-emancipated": "El propietario de este nombre.",
-        "parent-owner": "El propietario del padre de este nombre ({{parent}}).",
-        "dns-owner": "El propietario de este nombre, según los registros DNS. El propietario no puede cambiar el perfil.",
+        "owner-emancipated": "La dirección que controla este nombre.",
+        "parent-owner": "La dirección que controla al padre de este nombre ({{parent}}).",
+        "dns-owner": "La dirección que controla este nombre, según los registros DNS. No puede cambiar el perfil.",
         "manager": "La dirección que puede cambiar el perfil, la configuración y los editores del perfil.",
         "profile-editor": "Una dirección que solo puede cambiar el perfil.",
         "subname-manager": "Una dirección o contrato responsable de las renovaciones de subnombres.",
@@ -123,28 +123,28 @@
       "grantedLabel": "Concedido {{date}}",
       "role": {
         "manager": "administrador",
-        "owner": "propietario",
+        "owner": "que tiene el control",
         "parent": "padre"
       },
       "ownership": {
-        "title": "Permisos de Propiedad",
+        "title": "Permisos de Control",
         "parentCanControl": {
           "label": "Este nombre puede ser controlado por su padre (<parentLink>{{parent}}</parentLink>)",
           "list": {
-            "title": "El propietario del nombre padre puede:",
+            "title": "La dirección que controla el nombre padre puede:",
             "item1": "Controlar y modificar la configuración y los registros",
-            "item2": "Retomar o reasignar la propiedad de este nombre",
+            "item2": "Retomar o reasignar el control de este nombre",
             "item3": "Eliminar este nombre"
           }
         },
         "parentCannotControl": {
           "label": "Este nombre no puede ser controlado por su padre (<parentLink>{{parent}}</parentLink>)",
-          "sublabel": "El propietario del nombre padre no puede controlar, modificar, eliminar o retomar la propiedad de este nombre.",
+          "sublabel": "La dirección que controla el nombre padre no puede controlar, modificar ni eliminar este nombre, ni retomar el control sobre él.",
           "list": {
-            "title": "El propietario del nombre conservará la propiedad a menos que ocurra uno de los siguientes eventos:",
+            "title": "La dirección que controla este nombre conserva el control a menos que ocurra uno de los siguientes eventos:",
             "item1": "El nombre expira el {{date}} (se puede extender)",
             "item2": "El nombre padre expira el {{date}}",
-            "item3": "La propiedad del nombre se envía a otra dirección"
+            "item3": "El control del nombre se envía a otra dirección"
           }
         },
         "parentCanChange": {
@@ -156,17 +156,17 @@
           }
         },
         "ownerCanChange": {
-          "label": "El propietario de este nombre puede cambiar los permisos",
+          "label": "La dirección que controla este nombre puede cambiar los permisos",
           "list": {
-            "title": "El propietario puede:",
+            "title": "Esa dirección puede:",
             "item1": "Revocar permisos",
             "item2": "Cambiar o quemar fuses personalizados"
           }
         },
         "ownerCannotChange": {
-          "label": "El propietario de este nombre no puede cambiar los permisos",
+          "label": "La dirección que controla este nombre no puede cambiar los permisos",
           "list": {
-            "title": "El propietario no puede:",
+            "title": "Esa dirección no puede:",
             "item1": "Revocar permisos",
             "item2": "Cambiar o quemar fuses personalizados"
           }
@@ -193,7 +193,7 @@
           }
         },
         "manager": "administrador",
-        "owner": "propietario",
+        "owner": "que lo controla",
         "action": {
           "changePermissions": "Cambiar permisos"
         }
@@ -202,7 +202,7 @@
         "title": "Permisos de Cambio de Nombre",
         "subtitle": {
           "parent-can-change": "El padre de este nombre (<parentLink>{{parent}}</parentLink>) puede cambiar la configuración de este nombre.",
-          "owner-can-change": "El propietario de este nombre puede cambiar la configuración de este nombre."
+          "owner-can-change": "La dirección que controla este nombre puede cambiar la configuración de este nombre."
         },
         "permissions": {
           "canUnwrap": {
@@ -223,11 +223,11 @@
           },
           "canSend": {
             "label": "Puede enviar este nombre",
-            "description": "El {{owner}} de este nombre puede enviarlo a un nuevo propietario."
+            "description": "El {{owner}} de este nombre puede enviarlo a otra dirección."
           },
           "cannotSend": {
             "label": "No puede enviar este nombre",
-            "description": "El {{owner}} de este nombre no puede enviarlo a un nuevo propietario."
+            "description": "El {{owner}} de este nombre no puede enviarlo a otra dirección."
           },
           "canSetResolver": {
             "label": "Puede establecer el resolver",
@@ -247,11 +247,11 @@
           },
           "canApprove": {
             "label": "Puede cambiar el administrador de renovación",
-            "description": "El propietario de este nombre puede cambiar el administrador autorizado para renovar subnombres."
+            "description": "La dirección que controla este nombre puede cambiar el administrador autorizado para renovar subnombres."
           },
           "cannotApprove": {
             "label": "No puede cambiar el administrador de renovación",
-            "description": "El propietario de este nombre no puede cambiar el administrador autorizado para renovar subnombres."
+            "description": "La dirección que controla este nombre no puede cambiar el administrador autorizado para renovar subnombres."
           }
         },
         "action": {
@@ -295,11 +295,11 @@
         }
       },
       "ownership": {
-        "label": "Propiedad",
+        "label": "Registro del nombre",
         "refreshDNS": "Actualizar DNS",
         "dnsOwnerWarning": {
-          "isDnsOwner": "No puedes hacer cambios en este nombre porque eres el Propietario DNS, pero no el Administrador. Puedes sincronizar el administrador para corregir esto.",
-          "isManager": "Eres el Administrador pero no el Propietario DNS de este nombre. Los nombres DNS pueden ser reclamados por el Propietario DNS en cualquier momento. Puedes enviar este nombre al Propietario o actualizar el registro DNS para que coincida.",
+          "isDnsOwner": "No puedes hacer cambios en este nombre porque sus registros DNS indican tu dirección, pero no eres el Administrador. Puedes sincronizar el administrador para corregir esto.",
+          "isManager": "Eres el Administrador de este nombre, pero sus registros DNS no indican tu dirección. Los nombres DNS pueden ser reclamados en cualquier momento por la dirección que indican sus registros DNS. Puedes enviar este nombre a esa dirección o actualizar el registro DNS para que coincida.",
           "refreshDNS": "Actualizar DNS",
           "syncManager": "Sincronizar administrador"
         }
@@ -351,9 +351,9 @@
     "sendName": {
       "title": "Enviar nombre",
       "description": "Enviar un nombre hará que la nueva dirección tenga control sobre él",
-      "learnMore": "Más información sobre la propiedad del nombre.",
-      "makeOwner": "Hacer propietario",
-      "makeOwnerDescription": "El propietario puede enviar el nombre a otro propietario y cambiar al administrador",
+      "learnMore": "Más información sobre el control del nombre.",
+      "makeOwner": "Dar el control",
+      "makeOwnerDescription": "La dirección que controla el nombre puede enviarlo a otra dirección y cambiar el administrador",
       "makeManager": "Hacer administrador",
       "makeManagerDescription": "El administrador puede cambiar y establecer registros.",
       "inputPlaceholder": "Ingresa una dirección de Ethereum o nombre ENS",
@@ -371,10 +371,10 @@
       "boxDescription": "Mejorar tu nombre desbloquea la funcionalidad más reciente de ENS"
     },
     "descriptions": {
-      "owner": "Posee y controla el nombre",
+      "owner": "Controla el nombre",
       "controller": "Controla todos los registros del nombre",
-      "registrant": "El titular del NFT",
-      "dnsOwner": "Propietario del nombre DNS"
+      "registrant": "Controla el NFT del nombre",
+      "dnsOwner": "Controla el nombre DNS"
     },
     "tabs": {
       "records": {
@@ -454,7 +454,7 @@
     "invalidAddress": "No es una dirección válida",
     "expiringSoon": "El periodo de gracia para este nombre termina el {{date}}. Si no se extiende antes de esta fecha, quedará disponible para registro.",
     "hasExpired": "{{name}} ha expirado",
-    "ownerManagerChoice": "Debes enviar propietario o administrador",
+    "ownerManagerChoice": "Debes enviar el control o el rol de administrador",
     "unknown": "Error desconocido",
     "notMigrated": "Este nombre no está migrado al nuevo registro.",
     "featureNotAvailable": "Algunas funciones no están disponibles por ahora, pero aún puedes ",

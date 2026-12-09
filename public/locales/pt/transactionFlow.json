@@ -15,7 +15,7 @@
             "loadError": "Não foi possível carregar o NFT",
             "noNFTs": "Nenhum NFT encontrado para este endereço",
             "address": {
-              "owned": "Em posse",
+              "owned": "Nesta carteira",
               "other": "Outro"
             },
             "selected": {

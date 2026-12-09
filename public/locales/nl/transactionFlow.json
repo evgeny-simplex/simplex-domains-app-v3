@@ -148,7 +148,7 @@
     "extendNames": {
       "actionValue": "Verleng registratie",
       "costValue": "{{value}} + kosten",
-      "warning": "Deze naam verlengen zal je niet eigenaar maken"
+      "warning": "Door deze naam te verlengen krijgt je wallet er geen controle over"
     },
     "deleteSubname": {
       "warning": "Hello out there"

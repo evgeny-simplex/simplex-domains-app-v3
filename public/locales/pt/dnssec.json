@@ -49,32 +49,32 @@
       }
     },
     "verifyOwnership": {
-      "title": "Verificar propriedade",
+      "title": "Verificar controle",
       "status": {
-        "disconnected": "Conecte sua carteira para verificar a propriedade.",
+        "disconnected": "Conecte sua carteira para verificar o controle.",
         "mismatching": {
-          "heading": "Adicione o seguinte registro DNS para verificar que você é o proprietário deste domínio.",
+          "heading": "Adicione o seguinte registro DNS para verificar que sua carteira controla este domínio.",
           "help": "Ajuda para adicionar registros TXT",
           "message": "Nenhum registro encontrado",
           "error": {
-            "onchain": "O registro encontrado não corresponde ao endereço conectado. Você ainda pode importar este nome, mas não terá a propriedade do mesmo.",
+            "onchain": "O registro encontrado não corresponde ao endereço conectado. Você ainda pode importar este nome, mas sua carteira não o controlará.",
             "offchain": "O registro encontrado não corresponde ao endereço conectado. Você ainda pode importar este nome, mas não apontará para o endereço conectado e não poderá ser usado como seu nome principal."
           }
         },
         "matching": "Um registro foi encontrado que corresponde ao seu endereço conectado."
       },
       "action": {
-        "importWithoutOwnership": "Importar sem propriedade"
+        "importWithoutOwnership": "Importar sem controle do nome"
       }
     },
     "transaction": {
       "mismatching": {
         "title": "Importar este domínio",
-        "subtitle": "Sua propriedade <b>não</b> foi verificada. No entanto, você pode importar este domínio."
+        "subtitle": "Seu controle sobre o domínio <b>não</b> foi verificado. No entanto, você pode importar este domínio."
       },
       "matching": {
         "title": "Reivindicar seu domínio",
-        "subtitle": "Sua propriedade foi verificada."
+        "subtitle": "Seu controle sobre o domínio foi verificado."
       },
       "estimatedNetworkCost": "Custo estimado da rede"
     },
@@ -86,7 +86,7 @@
         "warning": "Os nomes DNS sem gas atualmente não aparecem na sua lista de \"Nomes\"."
       },
       "claim": {
-        "subtitle": "Agora você é o proprietário de <gradient>{{name}}</gradient>",
+        "subtitle": "Você reivindicou <gradient>{{name}}</gradient>",
         "description": "Seu domínio foi reivindicado com sucesso. Agora você pode ver e gerenciar seu nome."
       },
       "action": {

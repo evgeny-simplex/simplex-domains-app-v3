@@ -107,9 +107,9 @@
     "expiry": "Expiração",
     "parent": "Pai",
     "noParent": "Sem pai",
-    "registrant": "Registrante",
+    "registrant": "Carteira",
     "controller": "Controlador",
-    "dnsOwner": "Proprietário DNS",
+    "dnsOwner": "Carteira DNS",
     "owner": "Carteira",
     "notOwned": "Não registrado",
     "manager": "Administrador",
@@ -149,7 +149,7 @@
     "send": "Enviar",
     "transfer": "Transferir",
     "sendManager": "Enviar Administrador",
-    "sendOwner": "Enviar Proprietário",
+    "sendOwner": "Enviar controle",
     "renew": "Renovar {{name}}"
   },
   "address": {
@@ -230,7 +230,7 @@
       "removeVerificationRecord": "Remover registro de verificação"
     },
     "info": {
-      "sendName": "Definir controlador e registrante do nome",
+      "sendName": "Definir o administrador do nome e o endereço que o controla",
       "migrateProfile": "Definir registros existentes no novo resolver",
       "migrateProfileWithReset": "Definir registros existentes no novo resolver",
       "migrateProfileWithSync": "Definir registros existentes no novo resolver",
@@ -241,7 +241,7 @@
       "setPrimaryName": "Definir o nome principal para seu endereço",
       "updateEthAddress": "Atualizar o endereço ETH para este endereço",
       "updateEthAddressOnLatestResolver": "Atualizar o endereço ETH no resolver mais recente",
-      "testSendName": "Definir controlador e registrante do nome",
+      "testSendName": "Definir o administrador do nome e o endereço que o controla",
       "createSubname": "Criar um novo subnome para o nome",
       "burnFuses": "Queimar as permissões escolhidas até que vença o nome",
       "commitName": "Iniciar temporizador para registrar o nome",
@@ -376,15 +376,15 @@
   "roles": {
     "owner": {
       "title": "controla o nome",
-      "description": "O endereço que possui este nome."
+      "description": "O endereço que controla este nome."
     },
     "dns-owner": {
-      "title": "proprietário DNS",
-      "description": "O endereço que possui este nome."
+      "title": "controla via DNS",
+      "description": "O endereço que controla este nome."
     },
     "parent-owner": {
-      "title": "proprietário pai",
-      "description": "O endereço que possui o pai deste nome."
+      "title": "controla o nome pai",
+      "description": "O endereço que controla o pai deste nome."
     },
     "manager": {
       "title": "administrador",
@@ -414,7 +414,7 @@
   "verificationErrorDialog": {
     "title": "Falha na verificação",
     "resolverRequired": "É necessário um resolver válido para completar o fluxo de verificação",
-    "ownerNotManager": "Você deve estar conectado como Administrador deste nome para definir o registro de verificação. Você pode ver e atualizar o Administrador na aba Propriedade.",
+    "ownerNotManager": "Você deve estar conectado como Administrador deste nome para definir o registro de verificação. Você pode ver e atualizar o Administrador na aba Registro do nome.",
     "wrongAccount": "Você deve estar conectado como <strong>{{nameOrAddress}}</strong> para definir o registro de verificação.",
     "default": "Não foi possível verificar sua conta. Por favor, retorne ao Dentity e tente novamente."
   }

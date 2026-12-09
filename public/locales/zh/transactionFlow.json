@@ -15,7 +15,7 @@
             "loadError": "无法加载 NFT",
             "noNFTs": "此地址上未找到 NFT。",
             "address": {
-              "owned": "已拥有",
+              "owned": "此钱包中",
               "other": "其他"
             },
             "selected": {
@@ -220,10 +220,10 @@
       "title_one": "名称续期",
       "title_other": "续期 {{count}} 个名称",
       "ownershipWarning": {
-        "title_one": "您不拥有 {{name}}",
-        "title_other": "您不拥有所有这些名称",
-        "description_one": "延长此名称将延长当前所有者的注册时间。这不会让您获得其所有权。",
-        "description_other": "延长这些名称将延长当前所有者的注册时间。如果您不是所有者，这不会让您获得所有权。"
+        "title_one": "{{name}} 不受您的钱包控制",
+        "title_other": "并非所有这些名称都受您的钱包控制",
+        "description_one": "延长此名称将为控制它的地址延长到期时间。这不会让您的钱包获得其控制权。",
+        "description_other": "延长这些名称将为控制它们的地址延长到期时间。对于您的钱包尚未控制的名称，这不会让您的钱包获得其控制权。"
       },
       "invoice": {
         "extension": "续期 {{count}} ",
@@ -246,8 +246,8 @@
           "subtitle2": "请先确保您有信心使用此功能，再继续操作。<infoLink>了解更多关于权限的信息</infoLink>"
         },
         "revokePCC": {
-          "title": "放弃所有权",
-          "subtitle": "此操作会把名称的所有权转让给管理员 ({{account}})。除非您同时也是管理员，否则您将无法再管理该名称。"
+          "title": "放弃控制权",
+          "subtitle": "此操作会把名称的控制权交给管理员 ({{account}})。除非您同时也是管理员，否则您将无法再管理该名称。"
         },
         "grantExtendExpiry": {
           "title": "更改权限",
@@ -271,7 +271,7 @@
         },
         "revokeAdditional": {
           "title": "撤销权限",
-          "subtitle": "在放弃所有权之前，您需要撤销该名称的某些权限吗? 需要撤销权限的话，您只能现在操作。",
+          "subtitle": "在放弃控制权之前，您需要撤销该名称的某些权限吗? 需要撤销权限的话，您只能现在操作。",
           "action": {
             "title": "撤销其他权限",
             "description": "除非您同时也是管理员，否则在此之后您将无法撤销其他权限。"
@@ -389,7 +389,7 @@
         },
         "confirmation": {
           "title": "发送名称",
-          "description": "发送此名称会将所有权转让给接收方，让他们获得您的控制权。",
+          "description": "发送此名称会将其控制权转移给接收方。",
           "warning": "您将失去修改、接收付款或将其用作主名称的能力。",
           "learnMore": "了解更多关于发送名称的信息"
         }
@@ -413,7 +413,7 @@
     "extendNames": {
       "actionValue": "续期",
       "costValue": "{{value}} + 网络费",
-      "warning": "为该名称续期不会让您获得它的所有权",
+      "warning": "为该名称续期不会让您的钱包获得它的控制权",
       "newExpiry": "新的过期时间: {{date}}"
     },
     "deleteSubname": {

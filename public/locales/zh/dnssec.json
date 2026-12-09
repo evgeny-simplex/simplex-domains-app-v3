@@ -30,7 +30,7 @@
         },
         "onchain": {
           "name": "链上",
-          "description": "您的名称将拥有链上代币。"
+          "description": "您的名称将有一个链上代币。"
         }
       }
     },
@@ -49,32 +49,32 @@
       }
     },
     "verifyOwnership": {
-      "title": "验证所有权",
+      "title": "验证控制权",
       "status": {
-        "disconnected": "请连接您的钱包以验证所有权。",
+        "disconnected": "请连接您的钱包以验证控制权。",
         "mismatching": {
-          "heading": "添加以下 DNS 记录以验证您对此域名的所有权。",
+          "heading": "添加以下 DNS 记录以验证您的钱包控制此域名。",
           "help": "添加 TXT 记录帮助",
           "message": "未找到记录",
           "error": {
-            "onchain": "找到的记录与您连接的地址不匹配。您仍然可以导入此名称，但您将不拥有其所有权。",
+            "onchain": "找到的记录与您连接的地址不匹配。您仍然可以导入此名称，但该名称将不受您的钱包控制。",
             "offchain": "找到的记录与您连接的地址不匹配。您仍然可以导入此名称，但它将不会指向您连接的地址，也不能用作您的主名称。"
           }
         },
         "matching": "找到与您连接的地址匹配的记录。"
       },
       "action": {
-        "importWithoutOwnership": "不验证所有权直接导入"
+        "importWithoutOwnership": "导入但不获得控制权"
       }
     },
     "transaction": {
       "mismatching": {
         "title": "导入此域名",
-        "subtitle": "您的所有权<b>未</b>得到验证。您仍然可以导入此域名。"
+        "subtitle": "您的控制权<b>未</b>得到验证。您仍然可以导入此域名。"
       },
       "matching": {
         "title": "认领您的域名",
-        "subtitle": "您的所有权已得到验证。"
+        "subtitle": "您的控制权已得到验证。"
       },
       "estimatedNetworkCost": "预估网络费用"
     },
@@ -86,7 +86,7 @@
         "warning": "免 Gas 费的 DNS 名称目前不会显示在您的“名称”列表中。"
       },
       "claim": {
-        "subtitle": "您现在是 <gradient>{{name}}</gradient> 的所有者",
+        "subtitle": "您已认领 <gradient>{{name}}</gradient>",
         "description": "您的域名已成功认领。您现在可以查看和管理您的名称。"
       },
       "action": {

@@ -74,9 +74,9 @@
   "name": {
     "expires": "Verloopt",
     "noExpiry": "Verloopt niet",
-    "registrant": "Registrant",
+    "registrant": "Wallet",
     "controller": "Controller",
-    "dnsOwner": "DNS Eigenaar",
+    "dnsOwner": "DNS-wallet",
     "owner": "Wallet",
     "manager": "Manager",
     "all": "Alle namen",
@@ -90,7 +90,7 @@
     "send": "Verstuur",
     "transfer": "Transfer",
     "sendManager": "Stuur Manager",
-    "sendOwner": "Stuur Owner"
+    "sendOwner": "Controle overdragen"
   },
   "address": {
     "label": "Adres",
@@ -135,7 +135,7 @@
       "updateRecords": "Update records"
     },
     "info": {
-      "sendName": "Zet the controller and registrant of the name",
+      "sendName": "Zet de manager van de naam en het adres dat de naam bestuurt",
       "migrateProfile": "Zet bestaande records op nieuwe resolver",
       "migrateProfileWithSync": "Zet bestaande records op nieuwe resolver",
       "wrapName": "Wrap naam en zet nieuwe resolver",
@@ -143,7 +143,7 @@
       "updateProfile": "Update records op bestaande resolver",
       "setPrimaryName": "Zet the primary name for your adres",
       "updateEthAddress": "Update ETH adres naar dit adress",
-      "testSendName": "Zet de controller en registrant van de naam",
+      "testSendName": "Zet de manager van de naam en het adres dat de naam bestuurt",
       "createSubname": "Creeer een nieuwe subnaam onder deze name",
       "burnFuses": "Burn de gekozen permissies tot naam verlopen is",
       "commitName": "Start timer om naam te registreren",

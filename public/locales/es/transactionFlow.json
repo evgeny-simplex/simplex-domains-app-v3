@@ -15,7 +15,7 @@
             "loadError": "No se puede cargar el NFT",
             "noNFTs": "No se encontraron NFTs para esta dirección.",
             "address": {
-              "owned": "En posesión",
+              "owned": "En esta billetera",
               "other": "Otro"
             },
             "selected": {
@@ -220,10 +220,10 @@
       "title_one": "Extender {{name}}",
       "title_other": "Extender {{count}} nombres",
       "ownershipWarning": {
-        "title_one": "No posees {{name}}",
-        "title_other": "No posees todos estos nombres",
-        "description_one": "Extender este nombre prolongará la duración del registro del propietario actual. Esto no te otorgará la propiedad de dicho nombre.",
-        "description_other": "Extender estos nombres prolongará la duración del registro del propietario actual. No obtendrás la propiedad si no eres ya el propietario."
+        "title_one": "Tu billetera no controla {{name}}",
+        "title_other": "Tu billetera no controla todos estos nombres",
+        "description_one": "Extender este nombre aplazará su expiración para la dirección que lo controla. Esto no le dará a tu billetera el control sobre él.",
+        "description_other": "Extender estos nombres aplazará su expiración para las direcciones que los controlan. Esto no le dará a tu billetera el control de ningún nombre que no controle ya."
       },
       "invoice": {
         "extension": "Extensión de {{time}}",
@@ -246,8 +246,8 @@
           "subtitle2": "Asegúrate de estar seguro antes de continuar. <infoLink>Más información sobre permisos</infoLink>"
         },
         "revokePCC": {
-          "title": "Renunciar a la propiedad",
-          "subtitle": "Esto otorgará la propiedad de este nombre al administrador ({{account}}). A menos que también seas el administrador, ya no podrás hacer cambios en este nombre."
+          "title": "Renunciar al control",
+          "subtitle": "Esto otorgará el control de este nombre al administrador ({{account}}). A menos que también seas el administrador, ya no podrás hacer cambios en este nombre."
         },
         "grantExtendExpiry": {
           "title": "Cambiar permisos",
@@ -271,7 +271,7 @@
         },
         "revokeAdditional": {
           "title": "Revocar permisos",
-          "subtitle": "¿Deseas revocar permisos en este nombre antes de renunciar a la propiedad? Esto solo se puede hacer ahora.",
+          "subtitle": "¿Deseas revocar permisos en este nombre antes de renunciar al control? Esto solo se puede hacer ahora.",
           "action": {
             "title": "Revocar permisos adicionales",
             "description": "A menos que también seas el administrador, no podrás revocar permisos adicionales después de esto."
@@ -389,7 +389,7 @@
         },
         "confirmation": {
           "title": "Enviando nombre",
-          "description": "Enviar este nombre transfiere la propiedad al destinatario, otorgándole tu control.",
+          "description": "Enviar este nombre transfiere su control al destinatario.",
           "warning": "Perderás la capacidad de modificarlo, recibir pagos o usarlo como tu nombre primario.",
           "learnMore": "Más información sobre enviar nombres"
         }
@@ -413,7 +413,7 @@
     "extendNames": {
       "actionValue": "Extender registro",
       "costValue": "{{value}} + comisiones",
-      "warning": "Extender este nombre no te otorgará su propiedad",
+      "warning": "Extender este nombre no le dará a tu billetera el control sobre él",
       "newExpiry": "Nueva fecha de expiración: {{date}}"
     },
     "deleteSubname": {

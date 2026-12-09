@@ -44,14 +44,14 @@
         },
         "reclaim": {
           "label": "重新创建名称",
-          "warning": "该子名称已过期，并且无人持有。您可以重新创建此子名称。"
+          "warning": "该子名称已过期，且不受任何钱包控制。您可以重新创建此子名称。"
         },
         "verifyProfile": {
           "label": "验证"
         }
       },
       "warnings": {
-        "wrappedDNS": "一个 DNS 的所有者可以随时收回他的 DNS 域名。不要购买 DNS 域名。",
+        "wrappedDNS": "DNS 名称可以随时被其 DNS 记录所指定的地址收回。不要获取 DNS 名称。",
         "offchain": "链下名称目前不会显示在您的“名称”列表中。<a>了解更多</a>",
         "homoglyph": "该名称包含非 ASCII 字符。有些字符可能看起来与其他字符相同或非常相似，这可能会用于欺骗用户。<a>了解更多关于同形文字的知识</a>"
       }
@@ -63,9 +63,9 @@
       "name": "注册",
       "warning": {
         "ownerNotManager": "您的钱包控制此名称，但不管理其记录。如果您最近从其他地址收到此名称，这可能是非预期的。",
-        "managerNotParentOwner": "<strong>{{parent}}</strong> 的所有者可以更改所有权、角色和设置。他们不能更改个人资料。",
-        "managerNotDNSOwner": "您是该名称的管理员但不是 DNS 所有者。DNS 名称可以随时被 DNS 所有者收回。您可以将此名称发送给所有者，或更新 DNS 记录以匹配。",
-        "dnsOwnerNotManager": "您不能更改此名称，因为您是 DNS 所有者但不是管理员。您可以同步管理员来修复此问题。"
+        "managerNotParentOwner": "控制 <strong>{{parent}}</strong> 的地址可以更改控制此名称的地址，以及此名称的角色和设置。该地址不能更改个人资料。",
+        "managerNotDNSOwner": "您是该名称的管理员，但其 DNS 记录未指定您的地址。DNS 名称可以随时被其 DNS 记录所指定的地址收回。您可以将此名称发送给该地址，或更新 DNS 记录以匹配。",
+        "dnsOwnerNotManager": "您不能更改此名称，因为其 DNS 记录指定的是您的地址，但您不是管理员。您可以同步管理员来修复此问题。"
       },
       "sections": {
         "roles": {
@@ -96,14 +96,14 @@
         "contract": {
           "title": "合约地址",
           "tooltip": "启用包装 ENS 名称的合约地址。",
-          "warning": "某些应用可能会将合约地址显示为所有者。这不会影响您的所有权。"
+          "warning": "某些应用可能会将合约地址显示为控制此名称的地址。这不会影响您对该名称的控制。"
         }
       },
       "tooltips": {
         "owner": "控制此名称的地址。该地址不能更改个人资料。",
-        "owner-emancipated": "此名称的所有者。",
-        "parent-owner": "此名称的父名称 ({{parent}}) 的所有者。",
-        "dns-owner": "此名称的所有者，由 DNS 记录设置。所有者不能更改个人资料。",
+        "owner-emancipated": "控制此名称的地址。",
+        "parent-owner": "控制此名称的父名称 ({{parent}}) 的地址。",
+        "dns-owner": "控制此名称的地址，由 DNS 记录设置。该地址不能更改个人资料。",
         "manager": "可以更改个人资料、设置和个人资料编辑者的地址。",
         "profile-editor": "只能更改个人资料的地址",
         "subname-manager": "负责子名称续期的地址或合约。",
@@ -123,28 +123,28 @@
       "grantedLabel": "授权于 {{date}}",
       "role": {
         "manager": "管理员",
-        "owner": "所有者",
+        "owner": "控制地址",
         "parent": "父名称"
       },
       "ownership": {
-        "title": "所有者权限",
+        "title": "控制权限",
         "parentCanControl": {
           "label": "该名称可以受到父名称的控制 (<parentLink>{{parent}}</parentLink>)",
           "list": {
-            "title": "父名称的所有者可以:",
+            "title": "控制父名称的地址可以:",
             "item1": "控制和修改该名称的设置和记录",
-            "item2": "重新获得或重新分配该名称的所有权",
+            "item2": "重新获得或重新分配该名称的控制权",
             "item3": "移除该名称"
           }
         },
         "parentCannotControl": {
           "label": "该名称不受父名称的控制 (<parentLink>{{parent}}</parentLink>)",
-          "sublabel": "父名称的所有者不能控制、修改、删除或重新获得该名称的所有权。",
+          "sublabel": "控制父名称的地址不能控制、修改或删除该名称，也不能重新获得其控制权。",
           "list": {
-            "title": "该名称的所有权不会发生变化，除非发生下列情况之一:",
+            "title": "控制该名称的地址将保持控制权，除非发生下列情况之一:",
             "item1": "该名称在 {{date}} 到期 (可以续期)",
             "item2": "父名称在 {{date}} 到期",
-            "item3": "名称的所有权被发送到其他地址"
+            "item3": "名称的控制权被发送到其他地址"
           }
         },
         "parentCanChange": {
@@ -156,17 +156,17 @@
           }
         },
         "ownerCanChange": {
-          "label": "该名称的所有者可以更改权限",
+          "label": "控制该名称的地址可以更改权限",
           "list": {
-            "title": "所有者可以:",
+            "title": "该地址可以:",
             "item1": "撤销权限",
             "item2": "更改或烧毁自定义的保险丝"
           }
         },
         "ownerCannotChange": {
-          "label": "该名称的所有者不能更改权限",
+          "label": "控制该名称的地址不能更改权限",
           "list": {
-            "title": "所有者不能:",
+            "title": "该地址不能:",
             "item1": "撤销权限",
             "item2": "更改或烧毁自定义的保险丝"
           }
@@ -193,7 +193,7 @@
           }
         },
         "manager": "管理员",
-        "owner": "所有者",
+        "owner": "控制地址",
         "action": {
           "changePermissions": "更改权限"
         }
@@ -202,7 +202,7 @@
         "title": "名称更改权限",
         "subtitle": {
           "parent-can-change": "该名称的父名称 (<parentLink>{{parent}}</parentLink>) 可以更改它的设置。",
-          "owner-can-change": "该名称的所有者可以更改它的设置。"
+          "owner-can-change": "控制该名称的地址可以更改它的设置。"
         },
         "permissions": {
           "canUnwrap": {
@@ -223,11 +223,11 @@
           },
           "canSend": {
             "label": "可以发送名称",
-            "description": "该名称的{{owner}}可以将它发送给其他人。"
+            "description": "该名称的{{owner}}可以将它发送到其他地址。"
           },
           "cannotSend": {
             "label": "不能发送名称",
-            "description": "该名称的{{owner}}不能将它发送给其他人。"
+            "description": "该名称的{{owner}}不能将它发送到其他地址。"
           },
           "canSetResolver": {
             "label": "可以设置解析器",
@@ -247,11 +247,11 @@
           },
           "canApprove": {
             "label": "可以更改续期管理员",
-            "description": "对于已经得到子名称续期权限的管理员，该名称的所有者可以更改这些管理员。"
+            "description": "对于已经得到子名称续期权限的管理员，控制该名称的地址可以更改这些管理员。"
           },
           "cannotApprove": {
             "label": "不能更改续期管理员",
-            "description": "对于已经得到子名称续期权限的管理员，该名称的所有者不能更改这些管理员。"
+            "description": "对于已经得到子名称续期权限的管理员，控制该名称的地址不能更改这些管理员。"
           }
         },
         "action": {
@@ -295,11 +295,11 @@
         }
       },
       "ownership": {
-        "label": "所有权",
+        "label": "注册",
         "refreshDNS": "刷新 DNS",
         "dnsOwnerWarning": {
-          "isDnsOwner": "您不能更改该名称，因为您是 DNS 所有者，而不是管理员。您可以通过同步管理员来修复此问题。",
-          "isManager": "您是该名称的管理员，但不是 DNS 所有者。DNS 所有者可以随时收回他的 DNS 域名。您可以将该名称发送给所有者，或是通过更新 DNS 记录来匹配所有者。",
+          "isDnsOwner": "您不能更改该名称，因为其 DNS 记录指定的是您的地址，但您不是管理员。您可以通过同步管理员来修复此问题。",
+          "isManager": "您是该名称的管理员，但其 DNS 记录未指定您的地址。DNS 名称可以随时被其 DNS 记录所指定的地址收回。您可以将此名称发送给该地址，或是更新 DNS 记录以使其匹配。",
           "refreshDNS": "刷新 DNS",
           "syncManager": "同步管理员"
         }
@@ -351,9 +351,9 @@
     "sendName": {
       "title": "发送名称",
       "description": "发送名称将使其受新地址的控制",
-      "learnMore": "了解关于更多名称所有权的内容",
-      "makeOwner": "任命所有者",
-      "makeOwnerDescription": "所有者可以发送所有权以及更改管理员",
+      "learnMore": "了解更多关于名称控制权的内容",
+      "makeOwner": "授予控制权",
+      "makeOwnerDescription": "控制该名称的地址可以将它发送到其他地址并更改管理员",
       "makeManager": "任命管理员",
       "makeManagerDescription": "管理员可以更改和设置记录",
       "inputPlaceholder": "输入以太坊地址或 ENS 名称",
@@ -371,10 +371,10 @@
       "boxDescription": "升级您的名称可以解锁 ENS 的最新功能"
     },
     "descriptions": {
-      "owner": "持有并掌控名称",
+      "owner": "控制该名称",
       "controller": "控制该名称的所有记录",
-      "registrant": "该 NFT 的所有者",
-      "dnsOwner": "该 DNS 域名的所有者"
+      "registrant": "控制该名称的 NFT",
+      "dnsOwner": "控制该 DNS 名称"
     },
     "tabs": {
       "records": {
@@ -454,7 +454,7 @@
     "invalidAddress": "不是一个有效的地址",
     "expiringSoon": "该名称的宽限期将在 {{date}} 结束。如果在此之前没有进行续期，它将变成可以注册的状态。",
     "hasExpired": "{{ name }} 已过期",
-    "ownerManagerChoice": "必须发送所有者或管理员",
+    "ownerManagerChoice": "必须发送控制权或管理员角色",
     "unknown": "未知错误",
     "notMigrated": "该名称没有迁移到新的注册表。",
     "featureNotAvailable": "有些功能目前还不可用，但您仍然可以",
@@ -464,7 +464,7 @@
     "addressLength": "如果是地址，那它的长度应该是 42 个字符",
     "unsupportedTLD": "不支持该 TLD",
     "keyInUse": "{{value}} 已经在使用了",
-    "hasSubnames": "该名称拥有子名称",
+    "hasSubnames": "该名称有子名称",
     "permissionRevoked": "该名称撤销了执行此操作所需的权限。",
     "invalidJSON": "无效 JSON",
     "gracePeriod": "由于名称已过期，无法执行此操作",

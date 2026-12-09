@@ -44,14 +44,14 @@
         },
         "reclaim": {
           "label": "Recriar nome",
-          "warning": "Este subnome expirou e não está em propriedade. Você pode recriá-lo."
+          "warning": "Este subnome expirou e nenhuma carteira o controla. Você pode recriá-lo."
         },
         "verifyProfile": {
           "label": "Verificações"
         }
       },
       "warnings": {
-        "wrappedDNS": "Os nomes DNS podem ser reivindicados pelo proprietário DNS a qualquer momento. Não compre nomes DNS.",
+        "wrappedDNS": "Os nomes DNS podem ser reivindicados a qualquer momento pelo endereço indicado nos respectivos registros DNS. Não adquira nomes DNS.",
         "offchain": "Os nomes off-chain não aparecem atualmente na sua lista de 'Nomes'. <a>Saiba mais</a>",
         "homoglyph": "Este nome contém caracteres não ASCII. Podem existir caracteres idênticos ou muito similares a outros, o que pode ser usado para enganar os leitores. <a>Saiba mais sobre homóglifos</a>"
       }
@@ -63,9 +63,9 @@
       "name": "Registro do nome",
       "warning": {
         "ownerNotManager": "Sua carteira controla este nome, mas não administra seus registros. Isso pode ser involuntário se você recebeu recentemente este nome de outro endereço.",
-        "managerNotParentOwner": "O Proprietário de <strong>{{parent}}</strong> pode alterar a propriedade, os papéis e as configurações. Não pode alterar o perfil.",
-        "managerNotDNSOwner": "Você é o Administrador mas não o Proprietário DNS deste nome. Os nomes DNS podem ser reivindicados pelo Proprietário DNS a qualquer momento. Você pode enviar este nome ao Proprietário ou atualizar o registro DNS para que corresponda.",
-        "dnsOwnerNotManager": "Você não pode fazer alterações neste nome porque é o Proprietário DNS, mas não o Administrador. Você pode sincronizar o administrador para corrigir isso."
+        "managerNotParentOwner": "O endereço que controla <strong>{{parent}}</strong> pode alterar qual endereço controla este nome, assim como seus papéis e configurações. Não pode alterar o perfil.",
+        "managerNotDNSOwner": "Você é o Administrador deste nome, mas os registros DNS dele não indicam seu endereço. Os nomes DNS podem ser reivindicados a qualquer momento pelo endereço indicado nos respectivos registros DNS. Você pode enviar este nome a esse endereço ou atualizar o registro DNS para que corresponda.",
+        "dnsOwnerNotManager": "Você não pode fazer alterações neste nome porque os registros DNS dele indicam seu endereço, mas você não é o Administrador. Você pode sincronizar o administrador para corrigir isso."
       },
       "sections": {
         "roles": {
@@ -96,14 +96,14 @@
         "contract": {
           "title": "Endereço do contrato",
           "tooltip": "O endereço do contrato que habilita os nomes ENS empacotados (Wrapped).",
-          "warning": "Algumas aplicações podem mostrar o endereço do contrato como o proprietário. Isso não afeta sua propriedade."
+          "warning": "Algumas aplicações podem mostrar o endereço do contrato como o endereço que controla este nome. Isso não afeta seu controle sobre ele."
         }
       },
       "tooltips": {
         "owner": "O endereço que controla este nome. Ele não pode alterar o perfil.",
-        "owner-emancipated": "O proprietário deste nome.",
-        "parent-owner": "O proprietário do pai deste nome ({{parent}}).",
-        "dns-owner": "O proprietário deste nome, segundo os registros DNS. O proprietário não pode alterar o perfil.",
+        "owner-emancipated": "O endereço que controla este nome.",
+        "parent-owner": "O endereço que controla o pai deste nome ({{parent}}).",
+        "dns-owner": "O endereço que controla este nome, segundo os registros DNS. Ele não pode alterar o perfil.",
         "manager": "O endereço que pode alterar o perfil, as configurações e os editores do perfil.",
         "profile-editor": "Um endereço que só pode alterar o perfil.",
         "subname-manager": "Um endereço ou contrato responsável pelas renovações de subnomes.",
@@ -123,28 +123,28 @@
       "grantedLabel": "Concedido {{date}}",
       "role": {
         "manager": "administrador",
-        "owner": "proprietário",
+        "owner": "endereço controlador",
         "parent": "pai"
       },
       "ownership": {
-        "title": "Permissões de Propriedade",
+        "title": "Permissões de Controle",
         "parentCanControl": {
           "label": "Este nome pode ser controlado por seu pai (<parentLink>{{parent}}</parentLink>)",
           "list": {
-            "title": "O proprietário do nome pai pode:",
+            "title": "O endereço que controla o nome pai pode:",
             "item1": "Controlar e modificar as configurações e os registros",
-            "item2": "Retomar ou reassinar a propriedade deste nome",
+            "item2": "Retomar ou reatribuir o controle deste nome",
             "item3": "Excluir este nome"
           }
         },
         "parentCannotControl": {
           "label": "Este nome não pode ser controlado por seu pai (<parentLink>{{parent}}</parentLink>)",
-          "sublabel": "O proprietário do nome pai não pode controlar, modificar, excluir ou retomar a propriedade deste nome.",
+          "sublabel": "O endereço que controla o nome pai não pode controlar, modificar ou excluir este nome, nem retomar o controle sobre ele.",
           "list": {
-            "title": "O proprietário do nome manterá a propriedade a menos que ocorra um dos seguintes eventos:",
+            "title": "O endereço que controla este nome mantém o controle, a menos que ocorra um dos seguintes eventos:",
             "item1": "O nome expira em {{date}} (pode ser estendido)",
             "item2": "O nome pai expira em {{date}}",
-            "item3": "A propriedade do nome é enviada para outro endereço"
+            "item3": "O controle do nome é enviado para outro endereço"
           }
         }
       }
