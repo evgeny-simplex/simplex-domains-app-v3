@@ -108,7 +108,7 @@ test.describe('admin page', () => {
     await matchScreen(page, 'admin-community-names-changed.png')
 
     await page.getByLabel('Label', { exact: true }).fill('simplex')
-    await page.getByLabel('Owner address', { exact: true }).fill(accountOf(RECEIVER).address)
+    await page.getByLabel('Register to', { exact: true }).fill(accountOf(RECEIVER).address)
     await page.getByRole('button', { name: 'Register', exact: true }).click()
     await expect
       .poll(() => holderOf('simplex').catch(() => undefined))

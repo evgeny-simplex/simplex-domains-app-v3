@@ -330,7 +330,7 @@ describe('Pricing', () => {
     nameTerms('general')
     render(<Pricing {...makeProps()} />)
     expect(screen.getByTestId('public-sales-closed')).toHaveTextContent(
-      'Public sales are not open yet',
+      'Registration is not open yet.',
     )
     expect(screen.queryByTestId('terms')).not.toBeInTheDocument()
     expect(screen.queryByTestId('next-button')).not.toBeInTheDocument()

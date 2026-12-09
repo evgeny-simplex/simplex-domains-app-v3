@@ -3,7 +3,7 @@
   "subtitle": "Register",
   "heading": "Register {{name}}",
   "invoice": {
-    "timeRegistration": "{{time}} registration",
+    "timeRegistration": "Name active for {{time}}",
     "estimatedNetworkFee": "Est. network fee",
     "transactionFees": "Transaction fees",
     "temporaryPremium": "Temporary premium",
@@ -24,7 +24,7 @@
       "insufficientBalance": "Insufficient Balance",
       "registerWithAllowance": "Register with allowance",
       "allowanceTooLow": "Allowance too low",
-      "owner": "Owner",
+      "owner": "Register to",
       "thisAccount": "This account",
       "temporaryOwnerHint": "To register this name to another account of this wallet, connect that account as well.",
       "multipleYearsMessage": "Extending for multiple years will save money on network costs by avoiding yearly transactions.",
@@ -192,7 +192,7 @@
     },
     "complete": {
       "heading": "Congratulations!",
-      "subheading": "You are now the owner of ",
+      "subheading": "You registered ",
       "registeredTo": "{{name}} is registered to {{owner}}.",
       "registerAnother": "Register another",
       "viewName": "View name"

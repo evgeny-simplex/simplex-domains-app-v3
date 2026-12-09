@@ -648,7 +648,7 @@ function AdminPanel() {
                 error={regLabelError}
               />
               <Input
-                label="Owner address"
+                label="Register to"
                 value={regOwner}
                 onChange={(e) => setRegOwner(e.target.value)}
                 placeholder="0x..."

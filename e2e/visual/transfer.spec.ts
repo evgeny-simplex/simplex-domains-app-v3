@@ -292,7 +292,7 @@ test('a renewal link opened by a non-holder', async ({ page, app }) => {
   await register(label, HOLDER)
   await app.open(`/${label}.${TLD}?renew=31536000`, { accounts: [RECIPIENT] })
   await expect(
-    page.getByText('Connect the wallet that holds this name to extend it.'),
+    page.getByText('Connect the wallet that controls this name to extend it.'),
   ).toBeVisible()
   await expect(page.getByTestId('extend-names-modal')).toHaveCount(0)
   await matchScreen(page, 'renew-link-non-holder.png')

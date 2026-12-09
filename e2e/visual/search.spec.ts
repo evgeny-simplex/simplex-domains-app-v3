@@ -47,8 +47,8 @@ test('search for a registered name', async ({ page, app, isMobile }) => {
 })
 
 for (const { label, status, screenshot } of [
-  { label: 'mobile', status: 'Owned', screenshot: 'subname.png' },
-  { label: 'nosubname', status: 'Not Owned', screenshot: 'missing-subname.png' },
+  { label: 'mobile', status: 'Registered', screenshot: 'subname.png' },
+  { label: 'nosubname', status: 'Not registered', screenshot: 'missing-subname.png' },
 ]) {
   test(`search for the subname ${label}`, async ({ page, app, isMobile }) => {
     const input = `${label}.heldname.${TLD}`

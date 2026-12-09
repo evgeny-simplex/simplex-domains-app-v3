@@ -779,8 +779,8 @@ const Pricing = ({
         <StyledHeading>{t('heading', { name: beautifiedName })}</StyledHeading>
         <Helper alert="warning" alignment="horizontal" data-testid="public-sales-closed">
           <div>
-            <Typography weight="bold">Public sales are not open yet</Typography>
-            <Typography>Names can&apos;t be registered here until public sales open.</Typography>
+            <Typography weight="bold">Registration is not open yet.</Typography>
+            <Typography>Names can&apos;t be registered here until registration opens.</Typography>
           </div>
         </Helper>
       </StyledCard>
