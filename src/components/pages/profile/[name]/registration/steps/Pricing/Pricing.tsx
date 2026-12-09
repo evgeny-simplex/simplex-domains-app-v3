@@ -892,7 +892,7 @@ const Pricing = ({
           </Button>
         ) : !!address && !declared ? (
           <Button data-testid="next-button" disabled>
-            Confirm the sanctions declaration to continue
+            Confirm the declaration to continue
           </Button>
         ) : nameCheck.status === 'loading' ? (
           <Button data-testid="next-button" disabled loading>

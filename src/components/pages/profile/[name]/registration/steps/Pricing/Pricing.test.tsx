@@ -413,7 +413,7 @@ describe('Pricing', () => {
     expectNameCheck(true, { declaration: null })
     expect(screen.getByTestId('next-button')).toBeDisabled()
     expect(screen.getByTestId('next-button')).toHaveTextContent(
-      'Confirm the sanctions declaration to continue',
+      'Confirm the declaration to continue',
     )
     await userEvent.click(screen.getByTestId('declaration-accept'))
     expectNameCheck(true)

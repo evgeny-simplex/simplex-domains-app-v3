@@ -47,7 +47,7 @@ const [CONTACT] = CONTACT_LINKS
 
 const countdown = (page: Page) => [page.getByTestId('countdown-circle')]
 
-const UNDECLARED_NEXT = 'Confirm the sanctions declaration to continue'
+const UNDECLARED_NEXT = 'Confirm the declaration to continue'
 
 const completeRegistrationStep = async (page: Page) => {
   await completeTransactions(page)
