@@ -106,10 +106,11 @@ export const DateSelection = ({
         />
       )}
       <Typography color="greyPrimary" fontVariant="smallBold" data-testid="date-selection-info">
+        {mode === 'register' && 'Name active for '}
         {formatDurationOfDates({
           startDate: new Date(currentTime * 1000),
           endDate: new Date((currentTime + seconds) * 1000),
-          postFix: mode === 'register' ? ' registration. ' : ' extension. ',
+          postFix: mode === 'register' ? '. ' : ' extension. ',
           t,
         })}
         {!isSafeApp && minSeconds !== maxSeconds && (

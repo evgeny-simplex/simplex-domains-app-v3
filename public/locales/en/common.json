@@ -116,9 +116,9 @@
     "expiry": "Expiry",
     "parent": "Parent",
     "noParent": "No parent",
-    "registrant": "Registrant",
+    "registrant": "Wallet",
     "controller": "Controller",
-    "dnsOwner": "DNS Owner",
+    "dnsOwner": "DNS wallet",
     "owner": "Wallet",
     "notOwned": "Not registered",
     "manager": "Manager",
@@ -159,7 +159,7 @@
     "send": "Send",
     "transfer": "Transfer",
     "sendManager": "Send Manager",
-    "sendOwner": "Send Owner",
+    "sendOwner": "Send control",
     "renew": "Renew {{name}}"
   },
   "address": {
@@ -249,7 +249,7 @@
       "repairDesyncedName": "Repair name"
     },
     "info": {
-      "sendName": "Set the controller and registrant of the name",
+      "sendName": "Set the manager of the name and the address that controls it",
       "migrateProfile": "Set existing records on new resolver",
       "migrateProfileWithReset": "Set existing records on new resolver",
       "migrateProfileWithSync": "Set existing records on new resolver",
@@ -260,7 +260,7 @@
       "setPrimaryName": "Set the primary name for your address",
       "updateEthAddress": "Update ETH address to this address",
       "updateEthAddressOnLatestResolver": "Update ETH address on latest resolver",
-      "testSendName": "Set the controller and registrant of the name",
+      "testSendName": "Set the manager of the name and the address that controls it",
       "createSubname": "Create a new subname on the name",
       "burnFuses": "Burn the chosen permissions until name expiry",
       "commitName": "Start timer to register name",
@@ -404,15 +404,15 @@
   "roles": {
     "owner": {
       "title": "controls name",
-      "description": "The address that owns this name."
+      "description": "The address that controls this name."
     },
     "dns-owner": {
-      "title": "DNS owner",
-      "description": "The address that owns this name."
+      "title": "controls via DNS",
+      "description": "The address that controls this name."
     },
     "parent-owner": {
-      "title": "Parent owner",
-      "description": "The address that owns the parent of this name."
+      "title": "controls parent",
+      "description": "The address that controls the parent of this name."
     },
     "manager": {
       "title": "manager",
@@ -442,7 +442,7 @@
   "verificationErrorDialog": {
     "title": "Verification failed",
     "resolverRequired": "A valid resolver is required to complete the verification flow",
-    "ownerNotManager": "You must be connected as the Manager of this name to set the verification record. You can view and update the Manager under the Ownership tab.",
+    "ownerNotManager": "You must be connected as the Manager of this name to set the verification record. You can view and update the Manager under the Registration tab.",
     "wrongAccount": "You must be connected as <strong>{{ nameOrAddress }}</strong> to set the verification record.",
     "default": "We could't verify your account. Please return to Dentity and try again."
   },

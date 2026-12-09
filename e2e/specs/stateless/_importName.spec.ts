@@ -114,7 +114,7 @@ test('should allow claim (owned by user)', async ({
 
   // should show complete step
   await expect(page.getByText('Congratulations!')).toBeVisible()
-  await expect(page.getByText(`You are now the owner of ${name}`)).toBeVisible()
+  await expect(page.getByText(`You claimed ${name}`)).toBeVisible()
 
   await page.getByTestId('view-name').click()
   await expect(page.getByTestId('address-profile-button-eth')).toHaveText(
@@ -181,13 +181,13 @@ test('should allow import (not owned by user)', async ({
   })
 
   // should show verify ownership step with error message
-  await expect(importPage.heading).toHaveText('Verify Ownership')
+  await expect(importPage.heading).toHaveText('Verify Control')
   await expect(
     page.getByText(
-      'The record found does not match your connected address. You can still import this name, but you will not have ownership of it.',
+      'The record found does not match your connected address. You can still import this name, but your wallet will not control it.',
     ),
   ).toBeVisible()
-  await expect(importPage.nextButton).toHaveText('Import without ownership')
+  await expect(importPage.nextButton).toHaveText('Import without control')
   await expect(importPage.nextButton).toHaveCSS('background-color', 'rgb(198, 48, 27)')
 
   await importPage.nextButton.click()

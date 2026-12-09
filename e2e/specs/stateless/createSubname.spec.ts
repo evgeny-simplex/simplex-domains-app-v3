@@ -252,7 +252,7 @@ test('should allow creating an expired wrapped subname', async ({
   await profilePage.goto(subname)
   await login.connect()
   await expect(
-    page.getByText('This subname has expired and is not owned. You can recreate this subname.'),
+    page.getByText('This subname has expired and no wallet controls it. You can recreate this subname.'),
   ).toBeVisible()
 
   await subnamesPage.goto(name)

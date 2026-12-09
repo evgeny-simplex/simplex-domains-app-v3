@@ -89,7 +89,7 @@ const InvoiceDnsOwner = ({ dnsOwner }: { dnsOwner: Address }) => {
           {shortenAddress(dnsOwner)}
         </Typography>
       </div>
-      <AvatarWithZorb size="10" address={dnsOwner} name={primary?.name} label="dns owner avatar" />
+      <AvatarWithZorb size="10" address={dnsOwner} name={primary?.name} label="dns wallet avatar" />
     </InvoiceDnsOwnerContainer>
   )
 }

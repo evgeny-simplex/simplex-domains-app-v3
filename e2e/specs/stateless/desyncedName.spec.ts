@@ -281,7 +281,7 @@ test.describe('Desynced Name Repair', () => {
       })
 
       await test.step('acknowledge ownership warning', async () => {
-        await expect(page.getByText(`You do not own ${name}`)).toBeVisible()
+        await expect(page.getByText(`Your wallet does not control ${name}`)).toBeVisible()
         await page.locator('[data-testid="extend-names-confirm"]').click()
       })
 
@@ -380,7 +380,7 @@ test.describe('Desynced Name Repair', () => {
       })
 
       await test.step('acknowledge ownership warning', async () => {
-        await expect(page.getByText(`You do not own ${name}`)).toBeVisible()
+        await expect(page.getByText(`Your wallet does not control ${name}`)).toBeVisible()
         await page.locator('[data-testid="extend-names-confirm"]').click()
       })
 
@@ -479,7 +479,7 @@ test.describe('Desynced Name Repair', () => {
       })
 
       await test.step('acknowledge ownership warning', async () => {
-        await expect(page.getByText(`You do not own ${name}`)).toBeVisible()
+        await expect(page.getByText(`Your wallet does not control ${name}`)).toBeVisible()
         await page.locator('[data-testid="extend-names-confirm"]').click()
       })
 

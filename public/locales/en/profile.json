@@ -41,8 +41,8 @@
     },
     "desynced": {
       "title": "Name misconfigured",
-      "description": "This name is already owned, but a transaction is required to repair the ownership display. Extending the expiry – even by a single day – will restore accurate ownership information.",
-      "descriptionGracePeriod": "This name is already owned, but a transaction is required to repair the ownership display. Extending the name past the grace period will restore accurate ownership information.",
+      "description": "This name is already registered, but a transaction is required to show the address that controls it correctly. Extending the expiry – even by a single day – will restore accurate information.",
+      "descriptionGracePeriod": "This name is already registered, but a transaction is required to show the address that controls it correctly. Extending the name past the grace period will restore accurate information.",
       "action": "Repair"
     }
   },
@@ -66,14 +66,14 @@
         },
         "reclaim": {
           "label": "Recreate name",
-          "warning": "This subname has expired and is not owned. You can recreate this subname."
+          "warning": "This subname has expired and no wallet controls it. You can recreate this subname."
         },
         "verifyProfile": {
           "label": "Verifications"
         }
       },
       "warnings": {
-        "wrappedDNS": "DNS names can be reclaimed by the DNS owner at any time. Do not purchase DNS names.",
+        "wrappedDNS": "DNS names can be reclaimed at any time by the address their DNS records name. Do not acquire DNS names.",
         "offchain": "Offchain names do not currently appear in your 'Names' list. <a>Learn more</a>",
         "homoglyph": "This name contains non-ASCII characters. There may be characters that look identical or very similar to other characters, which could be used to deceive readers. <a>Learn more about homoglyphs</a>"
       }
@@ -85,9 +85,9 @@
       "name": "Registration",
       "warning": {
         "ownerNotManager": "Your wallet controls this name, but does not manage its records. This may be unintended if you’ve recently received this name from another address.",
-        "managerNotParentOwner": "The owner of <strong>{{parent}}</strong> can change ownership, roles, and settings. They cannot change the profile.",
-        "managerNotDNSOwner": "You are the Manager but not DNS Owner of this name. DNS names can be reclaimed by the DNS Owner at any time. You can send this name to the Owner, or update the DNS record to match.",
-        "dnsOwnerNotManager": "You cannot make changes to this name because you are the DNS Owner, but not the Manager. You can sync the manager to fix this."
+        "managerNotParentOwner": "The address that controls <strong>{{parent}}</strong> can change which address controls this name, its roles and settings. It cannot change the profile.",
+        "managerNotDNSOwner": "You are the Manager of this name, but its DNS records do not name your address. DNS names can be reclaimed at any time by the address their DNS records name. You can send this name to that address, or update the DNS record to match.",
+        "dnsOwnerNotManager": "You cannot make changes to this name because its DNS records name your address, but you are not the Manager. You can sync the manager to fix this."
       },
       "sections": {
         "roles": {
@@ -123,14 +123,14 @@
         "contract": {
           "title": "Contract address",
           "tooltip": "The address of the contract that enables Wrapped SNRC names.",
-          "warning": "Some apps may show the contract address as the owner. This doesn't affect your ownership."
+          "warning": "Some apps may show the contract address as the address that controls this name. This doesn't affect your control of it."
         }
       },
       "tooltips": {
         "owner": "The address that controls this name. It cannot change the profile.",
-        "owner-emancipated": "The owner of this name.",
-        "parent-owner": "The owner of this name's parent ({{parent}}).",
-        "dns-owner": "The owner of this name, as set by DNS records. The owner cannot change the profile.",
+        "owner-emancipated": "The address that controls this name.",
+        "parent-owner": "The address that controls this name's parent ({{parent}}).",
+        "dns-owner": "The address that controls this name, as set by DNS records. It cannot change the profile.",
         "manager": "The address that can change the profile, settings and profile editors.",
         "profile-editor": "An addres that can only change the profile",
         "subname-manager": "An address or contract responsible for subname renewals.",
@@ -150,28 +150,28 @@
       "grantedLabel": "Granted {{date}}",
       "role": {
         "manager": "manager",
-        "owner": "owner",
+        "owner": "controlling address",
         "parent": "parent"
       },
       "ownership": {
-        "title": "Ownership Permissions",
+        "title": "Control Permissions",
         "parentCanControl": {
           "label": "This name can be controlled by its parent (<parentLink>{{parent}}</parentLink>)",
           "list": {
-            "title": "The owner of the parent name can:",
+            "title": "The address that controls the parent name can:",
             "item1": "Control and modify the settings and records",
-            "item2": "Retake or reassign ownership of this name",
+            "item2": "Retake or reassign control of this name",
             "item3": "Remove this name"
           }
         },
         "parentCannotControl": {
           "label": "This name cannot be controlled by its parent (<parentLink>{{parent}}</parentLink>)",
-          "sublabel": "The owner of the parent name cannot control, modify, remove or retake ownership of this name.",
+          "sublabel": "The address that controls the parent name cannot control, modify or remove this name, or retake control of it.",
           "list": {
-            "title": "The name owner will retain ownership unless one of the following happens:",
+            "title": "The address that controls this name keeps control unless one of the following happens:",
             "item1": "The name expires on {{date}} (can be extended)",
             "item2": "The parent name expires on {{date}}",
-            "item3": "Ownership of the name is sent to another address"
+            "item3": "Control of the name is sent to another address"
           }
         },
         "parentCanChange": {
@@ -183,17 +183,17 @@
           }
         },
         "ownerCanChange": {
-          "label": "The owner of this name can change permissions",
+          "label": "The address that controls this name can change permissions",
           "list": {
-            "title": "The owner can:",
+            "title": "That address can:",
             "item1": "Revoke permissions",
             "item2": "Change or burn custom fuses"
           }
         },
         "ownerCannotChange": {
-          "label": "The owner of this name cannot change permissions",
+          "label": "The address that controls this name cannot change permissions",
           "list": {
-            "title": "The owner cannot:",
+            "title": "That address cannot:",
             "item1": "Revoke permissions",
             "item2": "Change or burn custom fuses"
           }
@@ -220,7 +220,7 @@
           }
         },
         "manager": "manager",
-        "owner": "owner",
+        "owner": "controlling address",
         "action": {
           "changePermissions": "Change permissions"
         }
@@ -229,7 +229,7 @@
         "title": "Name Change Permissions",
         "subtitle": {
           "parent-can-change": "The parent of this name (<parentLink>{{parent}}</parentLink>) can change settings on this name.",
-          "owner-can-change": "The owner of this name can change settings on this name."
+          "owner-can-change": "The address that controls this name can change settings on this name."
         },
         "permissions": {
           "canUnwrap": {
@@ -250,11 +250,11 @@
           },
           "canSend": {
             "label": "Can send this name",
-            "description": "The {{owner}} of this name can send it to a new owner."
+            "description": "The {{owner}} of this name can send it to another address."
           },
           "cannotSend": {
             "label": "Cannot send this name",
-            "description": "The {{owner}} of this name cannot send it to a new owner."
+            "description": "The {{owner}} of this name cannot send it to another address."
           },
           "canSetResolver": {
             "label": "Can set the resolver",
@@ -274,11 +274,11 @@
           },
           "canApprove": {
             "label": "Can change renewal manager",
-            "description": "The owner of this name can change the manager approved to renew subnames."
+            "description": "The address that controls this name can change the manager approved to renew subnames."
           },
           "cannotApprove": {
             "label": "Cannot change renewal manager",
-            "description": "The owner of this name cannot change the manager approved to renew subnames."
+            "description": "The address that controls this name cannot change the manager approved to renew subnames."
           }
         },
         "action": {
@@ -322,11 +322,11 @@
         }
       },
       "ownership": {
-        "label": "Ownership",
+        "label": "Registration",
         "refreshDNS": "Refresh DNS",
         "dnsOwnerWarning": {
-          "isDnsOwner": "You cannot make changes to this name because you are the DNS Owner, but not the Manager. You can sync the manager to fix this.",
-          "isManager": "You are the Manager but not DNS Owner of this name. DNS names can be reclaimed by the DNS Owner at any time. You can send this name to the Owner, or update the DNS record to match.",
+          "isDnsOwner": "You cannot make changes to this name because its DNS records name your address, but you are not the Manager. You can sync the manager to fix this.",
+          "isManager": "You are the Manager of this name, but its DNS records do not name your address. DNS names can be reclaimed at any time by the address their DNS records name. You can send this name to that address, or update the DNS record to match.",
           "refreshDNS": "Refresh DNS",
           "syncManager": "Sync manager"
         }
@@ -384,9 +384,9 @@
     "sendName": {
       "title": "Send Name",
       "description": "Sending a name will give the new address control over it",
-      "learnMore": "Learn more about name ownership.",
-      "makeOwner": "Make owner",
-      "makeOwnerDescription": "The owner can send to a new owner and change the manager",
+      "learnMore": "Learn more about name control.",
+      "makeOwner": "Give control",
+      "makeOwnerDescription": "The address that controls the name can send it to another address and change the manager",
       "makeManager": "Make manager",
       "makeManagerDescription": "The manager can change and set records.",
       "inputPlaceholder": "Enter an Ethereum address or SNRC name",
@@ -404,10 +404,10 @@
       "boxDescription": "Upgrading your name unlocks the latest functionality of SNRC"
     },
     "descriptions": {
-      "owner": "Owns and controls the name",
+      "owner": "Controls the name",
       "controller": "Controls all the records of the name",
-      "registrant": "The owner of the NFT",
-      "dnsOwner": "Owner of the DNS name"
+      "registrant": "Controls the name's NFT",
+      "dnsOwner": "Controls the DNS name"
     },
     "tabs": {
       "records": {
@@ -487,7 +487,7 @@
     "invalidAddress": "Not a valid address",
     "expiringSoon": "The grace period for this name ends on {{date}}. If it isn’t extended before this date, it will become available for registration.",
     "hasExpired": "{{ name }} has expired",
-    "ownerManagerChoice": "Must send owner or manager",
+    "ownerManagerChoice": "Must send control or the manager role",
     "unknown": "Unknown error",
     "notMigrated": "This name is not migrated to the new registry.",
     "featureNotAvailable": "Some features are not yet available, but you can still ",

@@ -75,7 +75,7 @@ test('should be able to extend multiple names (including names in grace preiod) 
   await addresPage.extendNamesButton.click()
 
   // warning message
-  await expect(page.getByText('You do not own all these names')).toBeVisible()
+  await expect(page.getByText('Your wallet does not control all these names')).toBeVisible()
   await page.getByTestId('extend-names-confirm').click()
 
   // name list
@@ -143,7 +143,7 @@ test('should be able to extend a single unwrapped name from profile', async ({
 
   const extendNamesModal = makePageObject('ExtendNamesModal')
   await test.step('should show warning message', async () => {
-    await expect(page.getByText(`You do not own ${name}`)).toBeVisible()
+    await expect(page.getByText(`Your wallet does not control ${name}`)).toBeVisible()
     await page.getByRole('button', { name: 'I understand' }).click()
   })
 
@@ -273,7 +273,7 @@ test('should be able to extend a single unwrapped name in grace period from prof
   await profilePage.getExtendButton.click()
 
   await test.step('should show warning message', async () => {
-    await expect(page.getByText(`You do not own ${name}`)).toBeVisible()
+    await expect(page.getByText(`Your wallet does not control ${name}`)).toBeVisible()
     await page.getByRole('button', { name: 'I understand' }).click()
   })
 
@@ -654,7 +654,7 @@ test('should be able to extend a single wrapped name using deep link', async ({
 
   const extendNamesModal = makePageObject('ExtendNamesModal')
   await test.step('should show warning message', async () => {
-    await expect(page.getByText(`You do not own ${name}`)).toBeVisible()
+    await expect(page.getByText(`Your wallet does not control ${name}`)).toBeVisible()
     await page.getByRole('button', { name: 'I understand' }).click()
   })
 
@@ -742,7 +742,7 @@ test('should handle URL-based renew for names in grace period', async ({
     await login.connect()
 
     await expect(page.getByText(`${name} has expired`)).toBeVisible()
-    await expect(page.getByText(`You do not own ${name}`)).toBeVisible()
+    await expect(page.getByText(`Your wallet does not control ${name}`)).toBeVisible()
     await page.getByTestId('extend-names-confirm').click()
 
     await expect(page.getByText('3 years extension', { exact: true })).toBeVisible()

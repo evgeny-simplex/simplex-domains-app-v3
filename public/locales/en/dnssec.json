@@ -53,32 +53,32 @@
       }
     },
     "verifyOwnership": {
-      "title": "Verify Ownership",
+      "title": "Verify Control",
       "status": {
-        "disconnected": "Connect your wallet to verify ownership.",
+        "disconnected": "Connect your wallet to verify control.",
         "mismatching": {
-          "heading": "Add the DNS record below to verify your ownership of this domain.",
+          "heading": "Add the DNS record below to verify that your wallet controls this domain.",
           "help": "Help adding TXT records",
           "message": "No record found",
           "error": {
-            "onchain": "The record found does not match your connected address. You can still import this name, but you will not have ownership of it.",
+            "onchain": "The record found does not match your connected address. You can still import this name, but your wallet will not control it.",
             "offchain": "The record found does not match your connected address. You can still import this name, but it will not point to your connected address and cannot be used as your primary name."
           }
         },
         "matching": "A record matching your connected address was found."
       },
       "action": {
-        "importWithoutOwnership": "Import without ownership"
+        "importWithoutOwnership": "Import without control"
       }
     },
     "transaction": {
       "mismatching": {
         "title": "Import this domain",
-        "subtitle": "Your ownership has <b>not</b> been verified. You can still import this domain."
+        "subtitle": "Your control has <b>not</b> been verified. You can still import this domain."
       },
       "matching": {
         "title": "Claim your domain",
-        "subtitle": "Your ownership has been verified."
+        "subtitle": "Your control has been verified."
       },
       "estimatedNetworkCost": "Estimated network cost"
     },
@@ -90,7 +90,7 @@
         "warning": "Gasless DNS names do not currently appear in your \"Names\" list."
       },
       "claim": {
-        "subtitle": "You are now the owner of <gradient>{{name}}</gradient>",
+        "subtitle": "You claimed <gradient>{{name}}</gradient>",
         "description": "Your domain has been successfully claimed. You can now view and manage your name."
       },
       "action": {
