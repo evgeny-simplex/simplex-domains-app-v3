@@ -1,6 +1,6 @@
 import { type Page } from '@playwright/test'
 
-import { register, TLD, type User } from './chain'
+import { createSubname, register, TLD, type User } from './chain'
 import { expect, matchScreen, test } from './fixtures'
 
 const HOLDER: User = 'user2'
@@ -45,6 +45,23 @@ test('search for a registered name', async ({ page, app, isMobile }) => {
   await search(page, isMobile, 'heldname', 'Registered')
   await matchScreen(page, 'registered.png')
 })
+
+for (const { label, status, screenshot } of [
+  { label: 'mobile', status: 'Owned', screenshot: 'subname.png' },
+  { label: 'nosubname', status: 'Not Owned', screenshot: 'missing-subname.png' },
+]) {
+  test(`search for the subname ${label}`, async ({ page, app, isMobile }) => {
+    const input = `${label}.heldname.${TLD}`
+    await register('heldname', HOLDER)
+    await createSubname(`heldname.${TLD}`, 'mobile', HOLDER)
+    await app.open('/')
+    await typeSearch(page, isMobile, input)
+    const name = page.getByTestId('search-result-name').first()
+    await expect(name).toContainText(input)
+    await expect(name).toContainText(status)
+    await matchScreen(page, screenshot)
+  })
+}
 
 test('search for an invalid name', async ({ page, app, isMobile }) => {
   await app.open('/')

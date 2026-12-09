@@ -33,13 +33,14 @@ The workflow Visual runs on pull requests and on pushes to `simplex`. Before a p
 | browser clock | fixed at the time of the latest block, set at each page load, before a screen of the commitment wait and after the wait |
 | registration secret | random; `owner-typed-data.json` holds `<random>` for its commitment, and the test reads the commitment on chain |
 | pointer and scroll | the pointer at (0, 0), the page and a dialog's body at their top and the elements of a dialog other than text fields at their left edge before each screenshot, as the scroll into view before a click can move a dialog's content sideways; behind an open dialog, which fixes the page at its scroll position, the page is moved to its top |
+| tooltips | compared in the viewport, with the pointer on the tooltip's anchor, once the tooltip is opaque |
 | countdown | the commitment wait is compared once it shows 60 |
 | data loading | each screenshot is taken, and each loaded page is used, once the dApp has had no pending RPC request for 0.5 s, as content loaded later moves the buttons a test clicks; a screen with a fee estimate is compared once the estimate is shown |
 | network | the dApp and the node; the dApp's fallback RPC endpoints answered by the node, as they answer with mainnet's state; each terms file at the exact URL of its link, with GitHub's content type; NXDOMAIN for DNS-over-HTTPS queries; other requests refused; WebSockets accepted and left unanswered |
 | browser | `mcr.microsoft.com/playwright:v1.50.1-jammy`, `en-US`, UTC, light, scale 1; `desktop` Chromium at 1280×1000; `phone` the iPhone 13 of Playwright, with its engine WebKit, its user agent and touch, at 390×844 |
 | terms checkbox | ticked by a click event dispatched on it: inside a phone dialog, WebKit's hit test at its centre reaches the terms box around it |
 | wallet | the test mnemonic's accounts; `desktop` connects the wallet listed as installed, `phone` the browser wallet of the mobile list; a test can make it refuse the next transaction or signature, as a user does, with the error code 4001 |
-| dialogs | compared at the top and, when their body scrolls, again scrolled to its end (`-end`); a desktop dialog is at most 576 px high at any viewport height, a phone dialog's body at most 60% of the viewport height |
+| dialogs | compared at the top and, when their body scrolls, again scrolled to its end (`-end`), and scrolled to a list between them when neither shows it; a desktop dialog is at most 576 px high at any viewport height, a phone dialog's body at most 60% of the viewport height |
 | transactions | each confirmed transaction shows the toast "Transaction Successful", which the test closes by clicks made once its CSS transitions are complete, as a click made during the entry transition of the phone toast was lost; each flow with a dialog that stays open compares its complete stage |
 | hidden in screenshots | `canvas` (confetti of the registration) |
 | phone tab bar | fixed to the bottom of the screen in the dApp, drawn after the page's content in screenshots of whole pages, so that a whole page shows it once and it covers no content |

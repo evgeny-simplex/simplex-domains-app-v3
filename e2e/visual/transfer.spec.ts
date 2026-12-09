@@ -1,9 +1,12 @@
 import { type Page } from '@playwright/test'
+import { zeroAddress } from 'viem'
 
 import { Web3RequestKind } from '@ensdomains/headless-web3-provider'
 
 import {
   accountOf,
+  CONTACT_LINKS,
+  createSubname,
   expiryOf,
   holderOf,
   offer,
@@ -12,6 +15,8 @@ import {
   register,
   registerWithAllowance,
   setAllowance,
+  setSubnodeRecord,
+  setText,
   TLD,
   type User,
 } from './chain'
@@ -22,7 +27,9 @@ import {
   expect,
   matchCompleteStage,
   matchDialog,
+  matchDialogAt,
   matchScreen,
+  matchTooltip,
   matchTransactionDialog,
   networkFeeEstimated,
   refuseTransaction,
@@ -106,6 +113,17 @@ test('offering a name and withdrawing the offer', async ({ page, app }) => {
   await closeTransactionDialog(page)
   expect(await offeredTo(label)).toBeUndefined()
   await expect(page.getByText('Offer pending', { exact: true })).toHaveCount(0)
+})
+
+test('the holder found as the recipient of its offer', async ({ page, app }) => {
+  const label = 'offeredname'
+  const { address } = accountOf(HOLDER)
+  await register(label, HOLDER)
+  await app.open(`/${label}.${TLD}?tab=ownership`, { accounts: [HOLDER] })
+  await page.getByTestId('role-action-offer-name').click()
+  await page.getByTestId('send-name-search-input').fill(address)
+  await expect(page.getByTestId(`search-result-${address}`)).toBeDisabled()
+  await matchDialog(page, 'offer-holder')
 })
 
 test('an offer whose transaction the wallet refuses', async ({ page, app }) => {
@@ -206,12 +224,35 @@ test('claiming a community name', async ({ page, app }) => {
   await claim(page, label, 'community-claim')
 })
 
+test('claiming a name with subnodes outside the subname registrar', async ({ page, app }) => {
+  const label = 'claimedname'
+  const name = `${label}.${TLD}`
+  await register(label, HOLDER)
+  await createSubname(name, 'Hidden', HOLDER)
+  await setSubnodeRecord(name, 'direct', HOLDER, accountOf(HOLDER).address)
+  await setSubnodeRecord(name, 'emptied', HOLDER, accountOf(HOLDER).address)
+  await setText(`emptied.${name}`, HOLDER, 'simplex.contact', CONTACT_LINKS[0])
+  await setSubnodeRecord(name, 'emptied', HOLDER, zeroAddress)
+  await offer(label, HOLDER, RECIPIENT)
+  await app.open(`/${name}`, { accounts: [RECIPIENT] })
+  await page.getByRole('button', { name: 'Review and claim' }).click()
+  await expect(page.getByTestId('terms-text')).toContainText(TERMS_TITLE)
+  await expect(page.getByTestId('claim-name-subnodes').locator(':scope > li')).toHaveCount(3)
+  await matchDialog(page, 'subnodes-claim')
+  await matchDialogAt(page, page.getByTestId('claim-name-subnodes'), 'subnodes-claim-list.png')
+})
+
 test('extending a name as its holder', async ({ page, app }) => {
   const label = 'extendedname'
   await register(label, HOLDER)
   await app.open(`/${label}.${TLD}?tab=ownership`, { accounts: [HOLDER] })
   await page.getByTestId('expiry-action-extend').click()
   await extendAsHolder(page, label, 'extend')
+
+  await app.goto(`/${label}.${TLD}?tab=ownership`)
+  await page.getByTestId('expiry-action-extend').click()
+  await expect(page.getByTestId('extend-names-too-early')).toBeVisible()
+  await matchDialog(page, 'extend-too-early')
 })
 
 test('extending a community name as its holder', async ({ page, app }) => {
@@ -229,6 +270,11 @@ test('extending a name in its dispute period', async ({ page, app }) => {
   await app.open(`/${label}.${TLD}?tab=ownership`, { accounts: [HOLDER] })
   await expect(page.getByTestId('expiry-panel-dispute-period')).toBeVisible()
   await matchScreen(page, 'dispute-ownership.png')
+  await matchTooltip(
+    page,
+    page.getByTestId('expiry-panel-dispute-period').getByTestId('question-icon'),
+    'dispute-period-tooltip.png',
+  )
   await page.getByTestId('expiry-action-extend').click()
   await expect(page.getByTestId('extend-names-dispute-period')).toBeVisible()
   await expect(page.getByTestId('extend-names-confirm')).toBeDisabled()
