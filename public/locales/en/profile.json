@@ -84,7 +84,7 @@
     "ownership": {
       "name": "Registration",
       "warning": {
-        "ownerNotManager": "Your wallet controls this name, but does not manage its records. This may be unintended if you’ve recently received this name from another address.",
+        "ownerNotManager": "Your wallet controls this name, but does not manage its records. This may be unintended if this name was recently moved to your wallet from another address.",
         "managerNotParentOwner": "The address that controls <strong>{{parent}}</strong> can change which address controls this name, its roles and settings. It cannot change the profile.",
         "managerNotDNSOwner": "You are the Manager but not DNS Owner of this name. DNS names can be reclaimed by the DNS Owner at any time. You can send this name to the Owner, or update the DNS record to match.",
         "dnsOwnerNotManager": "You cannot make changes to this name because you are the DNS Owner, but not the Manager. You can sync the manager to fix this."

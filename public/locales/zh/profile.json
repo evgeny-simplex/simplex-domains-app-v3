@@ -62,7 +62,7 @@
     "ownership": {
       "name": "注册",
       "warning": {
-        "ownerNotManager": "您的钱包控制此名称，但不管理其记录。如果您最近从其他地址收到此名称，这可能是非预期的。",
+        "ownerNotManager": "您的钱包控制此名称，但不管理其记录。如果此名称最近从其他地址转移到您的钱包，这可能是非预期的。",
         "managerNotParentOwner": "控制 <strong>{{parent}}</strong> 的地址可以更改控制此名称的地址，以及此名称的角色和设置。该地址不能更改个人资料。",
         "managerNotDNSOwner": "您是该名称的管理员但不是 DNS 所有者。DNS 名称可以随时被 DNS 所有者收回。您可以将此名称发送给所有者，或更新 DNS 记录以匹配。",
         "dnsOwnerNotManager": "您不能更改此名称，因为您是 DNS 所有者但不是管理员。您可以同步管理员来修复此问题。"

@@ -62,7 +62,7 @@
     "ownership": {
       "name": "Registro del nombre",
       "warning": {
-        "ownerNotManager": "Tu billetera controla este nombre, pero no administra sus registros. Esto podría ser involuntario si recibiste recientemente este nombre de otra dirección.",
+        "ownerNotManager": "Tu billetera controla este nombre, pero no administra sus registros. Esto podría ser involuntario si este nombre se movió recientemente a tu billetera desde otra dirección.",
         "managerNotParentOwner": "La dirección que controla <strong>{{parent}}</strong> puede cambiar qué dirección controla este nombre, sus roles y su configuración. No puede cambiar el perfil.",
         "managerNotDNSOwner": "Eres el Administrador pero no el Propietario DNS de este nombre. Los nombres DNS pueden ser reclamados por el Propietario DNS en cualquier momento. Puedes enviar este nombre al Propietario o actualizar el registro DNS para que coincida.",
         "dnsOwnerNotManager": "No puedes hacer cambios en este nombre porque eres el Propietario DNS, pero no el Administrador. Puedes sincronizar el administrador para corregir esto."
