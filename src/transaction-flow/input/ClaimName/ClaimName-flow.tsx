@@ -280,7 +280,7 @@ const ClaimName = ({ data: { name }, dispatch, onDismiss }: Props) => {
             }
             onClick={onConfirm}
           >
-            {t('action.claim', { ns: 'common' })}
+            {t('action.confirm', { ns: 'common' })}
           </Button>
         }
       />

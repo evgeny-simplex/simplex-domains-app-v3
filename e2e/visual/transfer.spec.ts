@@ -53,12 +53,12 @@ const offerTo = async (page: Page, recipient: User) => {
   await expect(page.getByTestId('offer-name-confirm')).toBeEnabled()
 }
 
-const withdrawOffer = (page: Page) => page.getByRole('button', { name: 'Withdraw offer' })
+const withdrawOffer = (page: Page) => page.getByRole('button', { name: 'Cancel move' })
 
 const openClaim = async (page: Page, label: string, screens: string) => {
-  await expect(page.getByText(`${label}.${TLD} has been offered to you`)).toBeVisible()
+  await expect(page.getByText(`${label}.${TLD} is being moved to your wallet`)).toBeVisible()
   await matchScreen(page, `${screens}-banner.png`)
-  await page.getByRole('button', { name: 'Review and claim' }).click()
+  await page.getByRole('button', { name: 'Review and confirm' }).click()
   await expect(page.getByTestId('terms-text')).toContainText(TERMS_TITLE)
   await matchDialog(page, screens)
 }
@@ -105,14 +105,14 @@ test('offering a name and withdrawing the offer', async ({ page, app }) => {
   expect(await offeredTo(label)).toBe(accountOf(RECIPIENT).address)
   expect(await holderOf(label)).toBe(accountOf(HOLDER).address)
 
-  await expect(page.getByText('Offer pending', { exact: true })).toBeVisible()
+  await expect(page.getByText('Move pending', { exact: true })).toBeVisible()
   await matchScreen(page, 'offer-pending.png')
   await withdrawOffer(page).click()
   await matchTransactionDialog(page, 'withdraw-confirm')
   await completeTransactions(page)
   await closeTransactionDialog(page)
   expect(await offeredTo(label)).toBeUndefined()
-  await expect(page.getByText('Offer pending', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('Move pending', { exact: true })).toHaveCount(0)
 })
 
 test('the holder found as the recipient of its offer', async ({ page, app }) => {
@@ -171,7 +171,7 @@ test('relaying an offer and its withdrawal for a temporary owner', async ({ page
   await closeTransactionDialog(page)
   expect(await offeredTo(label)).toBe(accountOf(OTHER).address)
 
-  await expect(page.getByText('Offer pending', { exact: true })).toBeVisible()
+  await expect(page.getByText('Move pending', { exact: true })).toBeVisible()
   await matchScreen(page, 'relayed-offer-pending.png')
   await withdrawOffer(page).click()
   await matchTransactionDialog(page, 'relayed-withdraw-confirm')
@@ -235,7 +235,7 @@ test('claiming a name with subnodes outside the subname registrar', async ({ pag
   await setSubnodeRecord(name, 'emptied', HOLDER, zeroAddress)
   await offer(label, HOLDER, RECIPIENT)
   await app.open(`/${name}`, { accounts: [RECIPIENT] })
-  await page.getByRole('button', { name: 'Review and claim' }).click()
+  await page.getByRole('button', { name: 'Review and confirm' }).click()
   await expect(page.getByTestId('terms-text')).toContainText(TERMS_TITLE)
   await expect(page.getByTestId('claim-name-subnodes').locator(':scope > li')).toHaveCount(3)
   await matchDialog(page, 'subnodes-claim')

@@ -26,14 +26,14 @@
     },
     "offer": {
       "recipient": {
-        "title": "{{name}} has been offered to you",
-        "description": "{{holder}} offered you this name. Your key controls it only once you claim it.",
-        "action": "Review and claim"
+        "title": "{{name}} is being moved to your wallet",
+        "description": "{{holder}} started moving this name to your wallet. Your key controls it once you confirm the move.",
+        "action": "Review and confirm"
       },
       "holder": {
-        "title": "Offer pending",
-        "description": "You offered this name to {{recipient}}. Your key controls it until that wallet claims it.",
-        "action": "Withdraw offer"
+        "title": "Move pending",
+        "description": "You are moving this name to {{recipient}}. Your key controls it until that wallet confirms the move.",
+        "action": "Cancel move"
       }
     },
     "renew": {
