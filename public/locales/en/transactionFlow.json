@@ -227,8 +227,8 @@
     },
     "offerName": {
       "title": "Move {{name}} to another wallet",
-      "description": "The other wallet takes control of {{name}} by confirming the move on its page. Until then your key controls it, and you can cancel the move.",
-      "contract": "This is a contract. Once it takes the name, it can pass the name on only by moving it; otherwise the name stays with it until it lapses.",
+      "description": "The other wallet takes control of {{name}} by confirming the move on the name's page. Until then your key controls it, and you can cancel the move.",
+      "contract": "This is a contract. Once it confirms the move, it can move the name on only by starting a new move; otherwise it controls the name until the name lapses.",
       "failed": "The current move or the other wallet could not be read, so the name cannot be moved now.",
       "replaces": "This replaces your pending move to {{recipient}}.",
       "relayed": "Your wallet asks {{holder}} to sign this move, then sends it from the selected account, which pays its network fee.",
@@ -307,8 +307,8 @@
           "subtitle2": "Make sure you are confident using this feature before proceeding. <infoLink>Learn more about permissions</infoLink>"
         },
         "revokePCC": {
-          "title": "Move control to the manager",
-          "subtitle": "This will move control of this name to the manager ({{account}}). Unless you are also the manager, you will no longer be able to make changes to this name."
+          "title": "Give up control",
+          "subtitle": "This will give control of this name to the manager ({{account}}). Unless you are also the manager, you will no longer be able to make changes to this name."
         },
         "grantExtendExpiry": {
           "title": "Change permissions",
@@ -332,7 +332,7 @@
         },
         "revokeAdditional": {
           "title": "Revoke permissions",
-          "subtitle": "Would you like to revoke permissions on this name before moving control to the manager? This can only be done now.",
+          "subtitle": "Would you like to revoke permissions on this name before giving up control? This can only be done now.",
           "action": {
             "title": "Revoke additional permissions",
             "description": "Unless you are also the manager, you will not be able to revoke additional permissions after this."
@@ -450,7 +450,7 @@
         },
         "confirmation": {
           "title": "Sending name",
-          "description": "Sending this name moves control of it to the other wallet.",
+          "description": "Sending this name gives control of it to the other wallet.",
           "warning": "You will lose the ability to modify, receive payments, or use it as your primary name.",
           "learnMore": "Learn about sending names"
         }

@@ -246,7 +246,7 @@
           "subtitle2": "Asegúrate de estar seguro antes de continuar. <infoLink>Más información sobre permisos</infoLink>"
         },
         "revokePCC": {
-          "title": "Pasar el control al administrador",
+          "title": "Renunciar al control",
           "subtitle": "Esto otorgará el control de este nombre al administrador ({{account}}). A menos que también seas el administrador, ya no podrás hacer cambios en este nombre."
         },
         "grantExtendExpiry": {
@@ -271,7 +271,7 @@
         },
         "revokeAdditional": {
           "title": "Revocar permisos",
-          "subtitle": "¿Deseas revocar permisos en este nombre antes de pasar el control al administrador? Esto solo se puede hacer ahora.",
+          "subtitle": "¿Deseas revocar permisos en este nombre antes de renunciar al control? Esto solo se puede hacer ahora.",
           "action": {
             "title": "Revocar permisos adicionales",
             "description": "A menos que también seas el administrador, no podrás revocar permisos adicionales después de esto."
