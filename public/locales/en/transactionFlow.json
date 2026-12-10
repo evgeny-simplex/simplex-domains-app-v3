@@ -262,7 +262,7 @@
       "acknowledge": "I accept that the records and subnames listed above stay with the name after I confirm the move.",
       "acceptIncomplete": "I accept the subnodes this app could not check.",
       "disputePeriod": "Until {{date}}, the registration of {{name}} can be ended if the payment is disputed, reversed or refunded in full. If it is ended, anyone can register it.",
-      "acknowledgeDispute": "I accept that I lose this name if its registration is ended before its dispute period ends.",
+      "acknowledgeDispute": "I accept that the registration of this name can be ended before its dispute period ends.",
       "disputeFailed": "The dispute period of this name could not be read, so the move cannot be confirmed now."
     },
     "extendNames": {
