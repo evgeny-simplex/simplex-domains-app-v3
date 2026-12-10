@@ -208,7 +208,7 @@ describe('TransactionStageModal', () => {
     })
     expect(
       screen.getByText(
-        `${holder} signed this withdrawal. Your wallet sends it from the selected account, which pays its network fee.`,
+        `${holder} signed the cancellation of this move. Your wallet sends it from the selected account, which pays its network fee.`,
       ),
     ).toBeVisible()
   })
