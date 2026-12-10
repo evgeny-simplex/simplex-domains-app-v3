@@ -78,7 +78,7 @@ function NamePolicy() {
       <Heading>Name policy</Heading>
       <Typography>
         A reserved name can&apos;t be registered; only the admin can assign it. Registering or
-        receiving a community name requires accepting the community terms.
+        confirming the move of a community name requires accepting the community terms.
       </Typography>
       {namePolicyAddress && (
         <Outlink href={`${makeEtherscanLink(namePolicyAddress, chainName, 'address')}#events`}>

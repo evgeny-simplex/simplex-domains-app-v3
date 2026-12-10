@@ -571,7 +571,7 @@ function AdminPanel() {
             <Section>
               <Typography fontVariant="largeBold">General Terms</Typography>
               <Typography fontVariant="small">
-                A name that is not listed can be registered, received or renewed only by someone who
+                A name that is not listed can be registered, moved or renewed only by someone who
                 accepts the current general terms.
               </Typography>
               <TermsSettings
@@ -587,7 +587,7 @@ function AdminPanel() {
             <Section>
               <Typography fontVariant="largeBold">Community Names</Typography>
               <Typography fontVariant="small">
-                A listed name can be registered, received or renewed only by someone who accepts the
+                A listed name can be registered, moved or renewed only by someone who accepts the
                 current community terms. Names that are registered or in grace are skipped.
               </Typography>
               <Row>
