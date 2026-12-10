@@ -1,12 +1,12 @@
 import type { TFunction } from 'react-i18next'
-import { encodeFunctionData, Hex } from 'viem'
+import { Address, encodeFunctionData, Hex } from 'viem'
 
 import { getNamePolicyAddress } from '@app/constants/chains'
 import { Transaction, TransactionDisplayItem, TransactionFunctionParameters } from '@app/types'
 import { SignedIntent } from '@app/utils/snrcIntents'
 import { namePolicyTermsAbi, Terms } from '@app/utils/snrcNameTerms'
 
-type Data = { name: string; commitment: Hex; terms: Terms; intent?: SignedIntent }
+type Data = { name: string; owner: Address; commitment: Hex; terms: Terms; intent?: SignedIntent }
 
 const displayItems = (
   { name, intent }: Data,

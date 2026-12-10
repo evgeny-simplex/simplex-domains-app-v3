@@ -98,6 +98,7 @@ export const reducer = (state: RegistrationReducerData, action: RegistrationRedu
     }
     case 'resetSecret': {
       item.secret = randomSecret()
+      item.started = false
       break
     }
     case 'setQueue': {

@@ -10,6 +10,7 @@ import { useContractAddress } from '@app/hooks/chain/useContractAddress'
 import { useEstimateFullRegistration } from '@app/hooks/gasEstimation/useEstimateRegistration'
 import { useControllerLimits } from '@app/hooks/useControllerLimits'
 import { useEthPrice } from '@app/hooks/useEthPrice'
+import { useNameCheck } from '@app/hooks/useNameCheck'
 import { useNameTerms } from '@app/hooks/useNameTerms'
 import { useNftGateStatus } from '@app/hooks/useNftGateStatus'
 import { useReservedStatus } from '@app/hooks/useReservedStatus'
@@ -24,9 +25,13 @@ vi.mock('@app/hooks/chain/useContractAddress')
 vi.mock('@app/hooks/gasEstimation/useEstimateRegistration')
 vi.mock('@app/hooks/useControllerLimits')
 vi.mock('@app/hooks/useEthPrice')
+vi.mock('@app/hooks/useNameCheck')
 vi.mock('@app/hooks/useNameTerms')
 vi.mock('@app/hooks/useNftGateStatus')
 vi.mock('@app/hooks/useReservedStatus')
+vi.mock('@app/components/@molecules/ConnectButton/ConnectButton', () => ({
+  ConnectButton: () => <div data-testid="connect-button" />,
+}))
 vi.mock('@app/components/SimplexInfoPanel', () => ({
   SimplexInfoPanel: ({ nftGated }: { nftGated: boolean }) => (
     <div data-testid="simplex-info-panel">{nftGated ? 'nft gated' : 'nft not gated'}</div>
@@ -68,6 +73,7 @@ const mockUseContractAddress = mockFunction(useContractAddress)
 const mockUseEstimateFullRegistration = mockFunction(useEstimateFullRegistration)
 const mockUseControllerLimits = mockFunction(useControllerLimits)
 const mockUseEthPrice = mockFunction(useEthPrice)
+const mockUseNameCheck = mockFunction(useNameCheck)
 const mockUseNameTerms = mockFunction(useNameTerms)
 const mockUseNftGateStatus = mockFunction(useNftGateStatus)
 const mockUseReservedStatus = mockFunction(useReservedStatus)
@@ -182,6 +188,7 @@ describe('Pricing', () => {
     })
     mockUseControllerLimits.mockReturnValue({ minCharLength: 6 })
     mockUseEthPrice.mockReturnValue({ data: 1n })
+    mockUseNameCheck.mockReturnValue({ status: 'available', retry: vi.fn() })
     mockUseNftGateStatus.mockReturnValue({ required: false, hasNft: undefined, loaded: true })
     mockUseReservedStatus.mockReturnValue({ isReserved: false, loaded: true })
     mockUseNameTerms.mockReturnValue({
@@ -304,6 +311,127 @@ describe('Pricing', () => {
       )
     },
   )
+
+  it.each([
+    ['ETH', 0n],
+    ['the allowance', 1000n * USD],
+  ])('should refuse an unavailable name with %s, without a way on', (_, allowance) => {
+    readAllowance(allowance, { base: 100n * USD, premium: 0n })
+    mockUseNameCheck.mockReturnValue({ status: 'unavailable', retry: vi.fn() })
+    const props = makeProps()
+    render(<Pricing {...props} />)
+    connect(false)
+    expect(screen.getByTestId('name-unavailable')).toHaveTextContent(
+      'steps.pricing.unavailable.title',
+    )
+    expect(screen.queryByTestId('next-button')).not.toBeInTheDocument()
+    expect(props.callback).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['ETH', 0n],
+    ['the allowance', 1000n * USD],
+  ])('should refuse a listed owner with %s, without a way on', (_, allowance) => {
+    readAllowance(allowance, { base: 100n * USD, premium: 0n })
+    mockUseNameCheck.mockReturnValue({ status: 'walletRefused', retry: vi.fn() })
+    const props = makeProps()
+    render(<Pricing {...props} />)
+    connect(false)
+    expect(screen.getByTestId('wallet-refused')).toHaveTextContent(
+      'steps.pricing.walletRefused.title',
+    )
+    expect(screen.queryByTestId('name-unavailable')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('next-button')).not.toBeInTheDocument()
+    expect(props.callback).not.toHaveBeenCalled()
+  })
+
+  it('should wait for the name check before going next by itself', () => {
+    mockUseNameCheck.mockReturnValue({ status: 'loading', retry: vi.fn() })
+    const props = makeProps()
+    const { rerender } = render(<Pricing {...props} />)
+    connect(false)
+    expect(screen.getByTestId('next-button')).toBeDisabled()
+    expect(props.callback).not.toHaveBeenCalled()
+    mockUseNameCheck.mockReturnValue({ status: 'available', retry: vi.fn() })
+    rerender(<Pricing {...props} />)
+    expect(props.callback).toHaveBeenCalledOnce()
+  })
+
+  it('should offer to ask again when the name could not be checked', async () => {
+    const retry = vi.fn()
+    mockUseNameCheck.mockReturnValue({ status: 'error', retry })
+    render(<Pricing {...makeProps()} />)
+    expect(screen.queryByTestId('next-button')).not.toBeInTheDocument()
+    expect(screen.getByTestId('name-check-failed')).toHaveTextContent('steps.pricing.checkFailed')
+    await userEvent.click(screen.getByText('action.tryAgain'))
+    expect(retry).toHaveBeenCalledOnce()
+  })
+
+  const expectNameCheck = (enabled: boolean, owner: string | null = '0x123') =>
+    expect(mockUseNameCheck).toHaveBeenLastCalledWith({
+      name: 'alicebob.simplex',
+      owner: owner ?? undefined,
+      enabled,
+    })
+
+  it('should check the name once its terms are accepted', async () => {
+    nameTerms('general')
+    render(<Pricing {...makeProps()} />)
+    expectNameCheck(false)
+    await userEvent.click(screen.getByTestId('terms-accept'))
+    expectNameCheck(true)
+  })
+
+  it('should not check the name without a wallet', () => {
+    mockUseAccountSafely.mockReturnValue({ address: undefined })
+    mockUseNameCheck.mockReturnValue({ status: 'unasked', retry: vi.fn() })
+    render(<Pricing {...makeProps()} />)
+    expectNameCheck(false, null)
+    expect(screen.getByTestId('connect-button')).toBeInTheDocument()
+  })
+
+  it('should check the owner that the allowance registers for', async () => {
+    mockUseAccountSafely.mockReturnValue({ address: '0x123', addresses: ['0x123', temporaryOwner] })
+    readAllowance(1000n * USD, { base: 100n * USD, premium: 0n })
+    render(<Pricing {...makeProps({ linkRecords: undefined })} />)
+    expectNameCheck(true)
+    await userEvent.click(screen.getByTestId(`owner-${temporaryOwner}`))
+    expectNameCheck(true, temporaryOwner)
+  })
+
+  it('should not check the name of a registration already begun', () => {
+    render(
+      <Pricing
+        {...makeProps({
+          registrationData: {
+            seconds: yearsToSeconds(2),
+            durationType: 'years',
+            started: true,
+          } as RegistrationReducerDataItem,
+        })}
+      />,
+    )
+    expectNameCheck(false)
+  })
+
+  it.each([
+    ['reserved', () => mockUseReservedStatus.mockReturnValue({ isReserved: true, loaded: true })],
+    ['too short', () => mockUseControllerLimits.mockReturnValue({ minCharLength: 10 })],
+    [
+      'for holders of an NFT only',
+      () => mockUseNftGateStatus.mockReturnValue({ required: true, hasNft: false, loaded: true }),
+    ],
+  ])('should not check a name that is %s', (_, refuse) => {
+    refuse()
+    render(<Pricing {...makeProps()} />)
+    expectNameCheck(false)
+  })
+
+  it('should not check the name while public sales are closed, without an allowance', () => {
+    mockUseControllerLimits.mockReturnValue({ publicSalesOpen: false })
+    render(<Pricing {...makeProps()} />)
+    expectNameCheck(false)
+  })
 
   it('should not go on while the listing or the terms cannot be read', () => {
     nameTerms('general', { kind: undefined, hash: undefined, text: undefined, isError: true })

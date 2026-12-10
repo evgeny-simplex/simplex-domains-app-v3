@@ -4,7 +4,7 @@ import { act, fireEvent, mockFunction, render, screen, userEvent, waitFor } from
 import type { MockedFunctionDeep } from '@vitest/spy'
 import { createInstance } from 'i18next'
 import { ComponentProps } from 'react'
-import { Account, TransactionRequest } from 'viem'
+import { Account, HttpRequestError, TransactionRequest } from 'viem'
 import { estimateGas, prepareTransactionRequest } from 'viem/actions'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useClient, useConnections, useConnectorClient, useSendTransaction } from 'wagmi'
@@ -476,6 +476,72 @@ describe('TransactionStageModal', () => {
           fireEvent.click(screen.getByTestId('transaction-modal-failed-button'))
         })
         expect(mockSendTransaction).toHaveBeenCalled()
+      })
+      describe('when the request cannot be created again', () => {
+        const failed = { hash: '0x123', stage: 'failed' } as const
+        const failsAgain = async (transaction: GenericTransaction) => {
+          mockCreateAccessList.mockResolvedValue({ accessList: [], gasUsed: '0x64' })
+          mockEstimateGas.mockResolvedValue(1n)
+          const { unmount } = await renderHelper({ transaction })
+          await waitFor(() =>
+            expect(screen.getByTestId('transaction-modal-failed-button')).toBeEnabled(),
+          )
+          unmount()
+          let fail = (_: Error) => {}
+          mockEstimateGas.mockReturnValue(
+            new Promise((_, reject) => {
+              fail = reject
+            }),
+          )
+          await renderHelper({ transaction })
+          await waitFor(() => expect(mockEstimateGas).toHaveBeenCalledTimes(2))
+          return async () => {
+            await act(async () => fail(new HttpRequestError({ url: '' })))
+            await waitFor(() => expect(screen.getByText('HTTP request failed.')).toBeVisible())
+          }
+        }
+        it.each(['commitName', 'registerName'])(
+          'should disable try again of %s, while it is created and with its error',
+          async (name) => {
+            const registration = {
+              name,
+              data: { name: 'alicebakery.simplex' },
+              ...failed,
+            } as unknown as GenericTransaction
+            const failNow = await failsAgain(registration)
+            expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled()
+            await failNow()
+            expect(screen.getByTestId('transaction-modal-failed-button')).toBeDisabled()
+            expect(
+              screen
+                .getByText('HTTP request failed.')
+                .compareDocumentPosition(screen.getByText('transaction.viewEtherscan')),
+            ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+          },
+        )
+        it.each(['commitName', 'registerName'])(
+          'should show the error of %s that cannot be created over that of its last send',
+          async (name) => {
+            mockUseSendTransaction.mockReturnValue({
+              error: new Error('User rejected the request.') as any,
+            })
+            const failNow = await failsAgain({
+              name,
+              data: { name: 'alicebakery.simplex' },
+              ...failed,
+            } as unknown as GenericTransaction)
+            expect(screen.getByText('User rejected the request.')).toBeVisible()
+            await failNow()
+            expect(screen.queryByText('User rejected the request.')).not.toBeInTheDocument()
+            mockUseSendTransaction.mockReturnValue({})
+          },
+        )
+        it('should leave try again of another transaction enabled', async () => {
+          const failNow = await failsAgain({ ...mockTransaction, ...failed })
+          expect(screen.getByTestId('transaction-modal-failed-button')).toBeEnabled()
+          await failNow()
+          expect(screen.getByTestId('transaction-modal-failed-button')).toBeEnabled()
+        })
       })
     })
   })

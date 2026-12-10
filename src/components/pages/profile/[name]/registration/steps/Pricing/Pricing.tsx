@@ -40,6 +40,7 @@ import { useContractAddress } from '@app/hooks/chain/useContractAddress'
 import { useEstimateFullRegistration } from '@app/hooks/gasEstimation/useEstimateRegistration'
 import { useControllerLimits } from '@app/hooks/useControllerLimits'
 import { useEthPrice } from '@app/hooks/useEthPrice'
+import { useNameCheck } from '@app/hooks/useNameCheck'
 import { useNameTerms } from '@app/hooks/useNameTerms'
 import { useNftGateStatus } from '@app/hooks/useNftGateStatus'
 import { useRegistrarAllowance } from '@app/hooks/useRegistrarAllowance'
@@ -667,6 +668,18 @@ const Pricing = ({
         ? storedCredit
         : { owner }
       : undefined
+  const nameCheck = useNameCheck({
+    name,
+    owner: credit?.owner ?? address,
+    enabled:
+      !!address &&
+      !registrationData.started &&
+      !isReserved &&
+      !isTooShort &&
+      (!blockedByNftGate || !!credit) &&
+      (publicSalesOpen !== false || !!credit) &&
+      (!terms.required || !!acceptance.acceptedTerms),
+  })
   const sponsoredHorizon =
     terms.kind === 'community' ? MAX_REGISTRATION_DURATION : MAX_SPONSORED_REGISTRATION_DURATION
 
@@ -867,6 +880,33 @@ const Pricing = ({
           <Button data-testid="next-button" disabled>
             {terms.text !== undefined ? 'Accept the terms to continue' : 'Terms unavailable'}
           </Button>
+        ) : nameCheck.status === 'loading' ? (
+          <Button data-testid="next-button" disabled loading>
+            {t('action.next', { ns: 'common' })}
+          </Button>
+        ) : nameCheck.status === 'walletRefused' ? (
+          <Helper alert="error" alignment="horizontal" data-testid="wallet-refused">
+            <div>
+              <Typography weight="bold">{t('steps.pricing.walletRefused.title')}</Typography>
+              <Typography>{t('steps.pricing.walletRefused.subtitle')}</Typography>
+            </div>
+          </Helper>
+        ) : nameCheck.status === 'unavailable' ? (
+          <Helper alert="error" alignment="horizontal" data-testid="name-unavailable">
+            <div>
+              <Typography weight="bold">
+                {t('steps.pricing.unavailable.title', { name: beautifiedName })}
+              </Typography>
+              <Typography>{t('steps.pricing.unavailable.subtitle')}</Typography>
+            </div>
+          </Helper>
+        ) : nameCheck.status === 'error' ? (
+          <Helper alert="error" data-testid="name-check-failed">
+            <Typography>{t('steps.pricing.checkFailed')}</Typography>
+            <Button size="small" colorStyle="accentSecondary" onClick={() => nameCheck.retry()}>
+              {t('action.tryAgain', { ns: 'common' })}
+            </Button>
+          </Helper>
         ) : credit ? (
           <AllowanceButton
             covers={covers}

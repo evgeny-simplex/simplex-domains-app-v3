@@ -49,6 +49,22 @@ describe('useRegistrationReducer - pricing data', () => {
   })
 })
 
+describe('useRegistrationReducer - reset of the secret', () => {
+  it('the registration is not begun any more, with another secret', () => {
+    const selected: SelectedItemProperties = {
+      address: '0x2222222222222222222222222222222222222222',
+      name: 'alicebob.simplex',
+      chainId: 1,
+    }
+    const state = reducer({ items: [] }, { name: 'setStarted', selected })
+    const { secret } = state.items[0]
+    expect(state.items[0].started).toBe(true)
+    reducer(state, { name: 'resetSecret', selected })
+    expect(state.items[0].started).toBe(false)
+    expect(state.items[0].secret).not.toBe(secret)
+  })
+})
+
 // Test the getReferrerHex function behavior
 describe('useRegistrationReducer - referrer storage', () => {
   // Helper function to simulate getReferrerHex

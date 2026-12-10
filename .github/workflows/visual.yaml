@@ -32,6 +32,7 @@ jobs:
       NEXT_PUBLIC_CHAIN_NAME: mainnet
       NEXT_PUBLIC_MAINNET_RPC_URL: http://127.0.0.1:8545
       NEXT_PUBLIC_SIMPLEX_TLD: simplex
+      NEXT_PUBLIC_NAMES_SERVICE_URL: https://badges.simplex.chat
       E2E_PORT: 3000
     steps:
       - uses: actions/checkout@v4

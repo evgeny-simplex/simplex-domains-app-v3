@@ -37,6 +37,8 @@ const POLL_MS = 100
 const TRANSACTION_SUCCESSFUL = 'Transaction Successful'
 export const TERMS_TITLE = 'SimpleX Names Conditions of Use'
 export const USER_REJECTED = 'User rejected the request.'
+export const NAME_CHECK = 'https://badges.simplex.chat/api/name/check'
+export const UNAVAILABLE_LABEL = 'unavailablename'
 const USER_REJECTION = { code: 4001, message: USER_REJECTED }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -76,6 +78,13 @@ const serveExternal = async (route: Route) => {
       body: readFileSync(join(__dirname, 'chain', terms.file)),
     })
   if (isRpc(url)) return route.fulfill({ response: await route.fetch({ url: RPC_URL }) })
+  if (request.url() === NAME_CHECK)
+    return route.fulfill({
+      json: {
+        unavailable: request.postDataJSON().label === UNAVAILABLE_LABEL,
+        walletRefused: false,
+      },
+    })
   if (`${url.origin}${url.pathname}` === DNS_OVER_HTTPS)
     return route.fulfill({
       contentType: 'application/dns-json',

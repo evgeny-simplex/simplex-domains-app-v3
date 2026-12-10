@@ -493,9 +493,16 @@ export const TransactionStageModal = ({
     enabled: !!transaction && !!transaction.hash && transactionStatus === 'failed',
   })
 
+  const isRegistration = ['commitName', 'registerName', 'acceptTerms'].includes(transaction.name)
+
   const preTransactionError = useMemo(
-    () => getPreTransactionError({ stage, transactionError, requestError }),
-    [stage, transactionError, requestError],
+    () =>
+      getPreTransactionError({
+        stage,
+        transactionError: isRegistration && requestError ? null : transactionError,
+        requestError,
+      }),
+    [stage, isRegistration, transactionError, requestError],
   )
 
   const FilledDisplayItems = useMemo(
@@ -522,7 +529,12 @@ export const TransactionStageModal = ({
 
   const isParaConnected = hasParaConnection(connections)
 
+  const PreTransactionError = preTransactionError && (
+    <Helper alert="error">{preTransactionError.message}</Helper>
+  )
+
   const ActionButton = useMemo(() => {
+    const requestOutdated = !!requestError || isTransactionRequestCachedData
     const handleCompleteTransaction = () => {
       dispatch({ name: 'incrementTransaction' })
     }
@@ -553,7 +565,12 @@ export const TransactionStageModal = ({
       return (
         <Button
           onClick={() => handleSendTransaction(request!, actionName, sendTransaction)}
-          disabled={!canEnableTransactionRequest || requestLoading || !request}
+          disabled={
+            !canEnableTransactionRequest ||
+            requestLoading ||
+            !request ||
+            (isRegistration && requestOutdated)
+          }
           colorStyle="redSecondary"
           data-testid="transaction-modal-failed-button"
         >
@@ -589,13 +606,7 @@ export const TransactionStageModal = ({
 
     return (
       <Button
-        disabled={
-          !canEnableTransactionRequest ||
-          requestLoading ||
-          !request ||
-          !!requestError ||
-          isTransactionRequestCachedData
-        }
+        disabled={!canEnableTransactionRequest || requestLoading || !request || requestOutdated}
         loading={requestLoading}
         onClick={() => handleSendTransaction(request!, actionName, sendTransaction)}
         data-testid="transaction-modal-confirm-button"
@@ -616,6 +627,7 @@ export const TransactionStageModal = ({
     stage,
     stepCount,
     t,
+    isRegistration,
     transactionLoading,
     request,
     isTransactionRequestCachedData,
@@ -632,6 +644,7 @@ export const TransactionStageModal = ({
         {attemptedTransactionError && (
           <Helper alert="error">{t(attemptedTransactionError.message)}</Helper>
         )}
+        {isRegistration && PreTransactionError}
         {FilledDisplayItems}
         {HelperContent}
         {transaction.hash && (
@@ -639,7 +652,7 @@ export const TransactionStageModal = ({
             {t('transaction.viewEtherscan')}
           </Outlink>
         )}
-        {preTransactionError && <Helper alert="error">{preTransactionError.message}</Helper>}
+        {!isRegistration && PreTransactionError}
       </Dialog.Content>
       <Dialog.Footer
         currentStep={currentStep}

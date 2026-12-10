@@ -13,11 +13,19 @@ import {
 import { call, estimateGas, getTransaction, prepareTransactionRequest } from 'viem/actions'
 import { useConnections } from 'wagmi'
 
+import { makeCommitment } from '@ensdomains/ensjs/utils'
+
 import { SupportedChain } from '@app/constants/chains'
+import { getCommitment } from '@app/hooks/registration/utils/getCommitment'
 import { CacheBust, TransactionStatus } from '@app/hooks/transactions/transactionStore'
 import { useAddRecentTransaction } from '@app/hooks/transactions/useAddRecentTransaction'
 import { useIsSafeApp } from '@app/hooks/useIsSafeApp'
-import { createTransactionRequest, TransactionName } from '@app/transaction-flow/transaction'
+import { checkName } from '@app/hooks/useNameCheck'
+import {
+  createTransactionRequest,
+  TransactionData,
+  TransactionName,
+} from '@app/transaction-flow/transaction'
 import {
   GetUniqueTransactionParameters,
   ManagedDialogProps,
@@ -188,6 +196,28 @@ type CreateTransactionRequestUnsafeParameters = {
   connections: any
 }
 
+const ownerRefused = 'We cannot register a name to this address. Please contact support.'
+
+const uncheckedName = (name: string) =>
+  `${name} could not be checked, and is checked again on the next block.`
+
+const requireAvailableName = async (client: ClientWithEns, data: TransactionData<'commitName'>) => {
+  const answer = await checkName(data).catch(() => undefined)
+  if (answer?.walletRefused) throw new Error(ownerRefused)
+  if (answer?.unavailable === false) return
+  const commitment = await getCommitment(client, makeCommitment(data))
+  if (commitment && !commitment.isExpired) return
+  throw new Error(answer ? `${data.name} is not available.` : uncheckedName(data.name))
+}
+
+const requireUnrefusedOwner = async (
+  data: TransactionData<'registerName'> | TransactionData<'acceptTerms'>,
+) => {
+  const answer = await checkName(data).catch(() => undefined)
+  if (!answer) throw new Error(uncheckedName(data.name))
+  if (answer.walletRefused) throw new Error(ownerRefused)
+}
+
 export const createTransactionRequestUnsafe = async ({
   client,
   connectorClient,
@@ -195,6 +225,13 @@ export const createTransactionRequestUnsafe = async ({
   chainId,
   connections,
 }: CreateTransactionRequestUnsafeParameters) => {
+  if (params.name === 'commitName')
+    await requireAvailableName(client, params.data as TransactionData<'commitName'>)
+  else if (params.name === 'registerName' || params.name === 'acceptTerms')
+    await requireUnrefusedOwner(
+      params.data as TransactionData<'registerName'> | TransactionData<'acceptTerms'>,
+    )
+
   const transactionRequest = await createTransactionRequest({
     name: params.name,
     data: params.data,

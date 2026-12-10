@@ -36,7 +36,7 @@ The workflow Visual runs on pull requests and on pushes to `simplex`. Before a p
 | tooltips | compared in the viewport, with the pointer on the tooltip's anchor, once the tooltip is opaque |
 | countdown | the commitment wait is compared once it shows 60 |
 | data loading | each screenshot is taken, and each loaded page is used, once the dApp has had no pending RPC request for 0.5 s, as content loaded later moves the buttons a test clicks; a screen with a fee estimate is compared once the estimate is shown |
-| network | the dApp and the node; the dApp's fallback RPC endpoints answered by the node, as they answer with mainnet's state; each terms file at the exact URL of its link, with GitHub's content type; NXDOMAIN for DNS-over-HTTPS queries; other requests refused; WebSockets accepted and left unanswered |
+| network | the dApp and the node; the dApp's fallback RPC endpoints answered by the node, as they answer with mainnet's state; each terms file at the exact URL of its link, with GitHub's content type; NXDOMAIN for DNS-over-HTTPS queries; the name check of the names service answered in the test, `unavailablename` as unavailable, other names as available, and every owner as not refused; other requests refused; WebSockets accepted and left unanswered |
 | browser | `mcr.microsoft.com/playwright:v1.50.1-jammy`, `en-US`, UTC, light, scale 1; `desktop` Chromium at 1280×1000; `phone` the iPhone 13 of Playwright, with its engine WebKit, its user agent and touch, at 390×844 |
 | terms checkbox | ticked by a click event dispatched on it: inside a phone dialog, WebKit's hit test at its centre reaches the terms box around it |
 | wallet | the test mnemonic's accounts; `desktop` connects the wallet listed as installed, `phone` the browser wallet of the mobile list; a test can make it refuse the next transaction or signature, as a user does, with the error code 4001 |
@@ -55,6 +55,7 @@ Requires anvil 1.5.1 (`foundryup --install v1.5.1`) and the ports 8545 and 3000.
 ```sh
 export NEXT_PUBLIC_CHAIN_NAME=mainnet NEXT_PUBLIC_SIMPLEX_TLD=simplex
 export NEXT_PUBLIC_MAINNET_RPC_URL=http://127.0.0.1:8545 E2E_PORT=3000
+export NEXT_PUBLIC_NAMES_SERVICE_URL=https://badges.simplex.chat
 export NEXT_PUBLIC_MAINNET_DEPLOYMENT_ADDRESSES="$(cat e2e/visual/chain/addresses.json)"
 pnpm build
 pnpm export

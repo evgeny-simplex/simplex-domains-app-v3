@@ -44,6 +44,7 @@ const transaction = async ({
     connectorClient,
     data: {
       name: data.name,
+      owner: data.owner,
       commitment: makeCommitment(data),
       terms,
       intent: intent && { ...intent, signer: data.owner },

@@ -1,4 +1,4 @@
-import { type Page } from '@playwright/test'
+import { type Page, type Route } from '@playwright/test'
 import { isHex, zeroAddress } from 'viem'
 
 import {
@@ -8,6 +8,7 @@ import {
   committedAt,
   CONTACT_LINKS,
   createSubname,
+  expiryOf,
   GRACE_PERIOD_DAYS,
   holderOf,
   register,
@@ -23,14 +24,17 @@ import {
   completeTransactions,
   connectButton,
   expect,
+  matchDialog,
   matchLastingScreen,
   matchScreen,
   matchTransactionDialog,
+  NAME_CHECK,
   networkFeeEstimated,
   scrollTermsToEnd,
   TERMS_TITLE,
   test,
   transactionDialog,
+  UNAVAILABLE_LABEL,
   type App,
 } from './fixtures'
 
@@ -123,6 +127,123 @@ test('re-registration of a name after its grace period', async ({ page, app }) =
   await expect(page.getByText(`Register ${label}.${TLD}`, { exact: true })).toBeVisible()
   await registerOnPayablePath(page, app, label, 'reregistration')
   expect(await subnameHolderOf(`mobile.${label}.${TLD}`)).toBe(zeroAddress)
+})
+
+test('registration of a name that the store does not sell', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await app.open(`/${UNAVAILABLE_LABEL}.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await expect(page.getByTestId('name-unavailable')).toContainText(
+    `${UNAVAILABLE_LABEL}.${TLD} is not available`,
+  )
+  await expect(page.getByTestId('next-button')).toHaveCount(0)
+  await networkFeeEstimated(page)
+  await matchScreen(page, 'unavailable-pricing.png')
+})
+
+test('registration while the name cannot be checked', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await page.route(NAME_CHECK, (route) => route.abort())
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await expect(page.getByTestId('name-check-failed')).toBeVisible()
+  await networkFeeEstimated(page)
+  await matchScreen(page, 'unchecked-pricing.png')
+  await page.unroute(NAME_CHECK)
+  await page.getByTestId('name-check-failed').getByRole('button').click()
+  await expect(page.getByTestId('next-button')).toHaveText('Next')
+  await expect(page.getByTestId('next-button')).toBeEnabled()
+})
+
+test('registration of a name made unavailable before its commit', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await page.getByTestId('next-button').click()
+  await page.getByTestId('profile-submit-button').click()
+  await page.route(NAME_CHECK, (route) =>
+    route.fulfill({ json: { unavailable: true, walletRefused: false } }),
+  )
+  await advance(300n)
+  await app.syncClock()
+  await networkFeeEstimated(page)
+  await page.getByTestId('next-button').click()
+  await expect(transactionDialog(page)).toContainText(`freshname.${TLD} is not available.`)
+  await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+  await matchDialog(page, 'unavailable-commit')
+})
+
+const OWNER_REFUSED = 'We cannot register a name to this address. Please contact support.'
+
+const refuseOwner = (route: Route) =>
+  route.fulfill({ json: { unavailable: false, walletRefused: true } })
+
+test('registration to a listed owner', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await page.route(NAME_CHECK, refuseOwner)
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await expect(page.getByTestId('wallet-refused')).toContainText(
+    'We cannot register a name to this address.',
+  )
+  await expect(page.getByTestId('next-button')).toHaveCount(0)
+  await networkFeeEstimated(page)
+  await matchScreen(page, 'refused-pricing.png')
+})
+
+test('registration of an owner listed before the commit', async ({ page, app }) => {
+  await setPublicSalesOpen(true)
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await page.getByTestId('next-button').click()
+  await page.getByTestId('profile-submit-button').click()
+  await page.route(NAME_CHECK, refuseOwner)
+  await advance(300n)
+  await app.syncClock()
+  await networkFeeEstimated(page)
+  await page.getByTestId('next-button').click()
+  await expect(transactionDialog(page)).toContainText(OWNER_REFUSED)
+  await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+  await matchDialog(page, 'refused-commit')
+})
+
+const registerAfterTheCommit = async (
+  page: Page,
+  app: App,
+  answer: (route: Route) => Promise<void>,
+) => {
+  await setPublicSalesOpen(true)
+  await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
+  await acceptTerms(page)
+  await page.getByTestId('next-button').click()
+  await page.getByTestId('profile-submit-button').click()
+  await networkFeeEstimated(page)
+  await page.getByTestId('next-button').click()
+  await completeRegistrationStep(page)
+  await expect(page.getByTestId('wait-button')).toBeVisible()
+  await page.route(NAME_CHECK, answer)
+  await advance(300n)
+  await app.syncClock()
+  await expect(page.getByTestId('finish-button')).toBeEnabled()
+  await page.getByTestId('finish-button').click()
+}
+
+test('registration of an owner listed after the commit', async ({ page, app }) => {
+  await registerAfterTheCommit(page, app, refuseOwner)
+  await expect(transactionDialog(page)).toContainText(OWNER_REFUSED)
+  await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+  await matchDialog(page, 'refused-register', countdown(page))
+  expect(await expiryOf('freshname')).toBe(0n)
+})
+
+test('registration after the commit while the name cannot be checked', async ({ page, app }) => {
+  await registerAfterTheCommit(page, app, (route) => route.abort())
+  await expect(transactionDialog(page)).toContainText(
+    `freshname.${TLD} could not be checked, and is checked again on the next block.`,
+  )
+  await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+  await matchDialog(page, 'unchecked-register', countdown(page))
+  expect(await expiryOf('freshname')).toBe(0n)
 })
 
 test('pricing while public sales are closed', async ({ page, app }) => {

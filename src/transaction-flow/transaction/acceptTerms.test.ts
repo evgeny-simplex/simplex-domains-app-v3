@@ -9,6 +9,7 @@ import acceptTerms from './acceptTerms'
 const NAME_POLICY = '0x4444444444444444444444444444444444444444'
 const TERMS = `0x${'77'.repeat(32)}` as const
 const COMMITMENT = `0x${'cc'.repeat(32)}` as const
+const OWNER = '0x1111111111111111111111111111111111111111'
 
 vi.mock('@app/constants/chains', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -26,7 +27,12 @@ describe('acceptTerms', () => {
     const tx = acceptTerms.transaction({
       client,
       connectorClient,
-      data: { name: 'alice.testing', commitment: COMMITMENT, terms: { kind, hash: TERMS } },
+      data: {
+        name: 'alice.testing',
+        owner: OWNER,
+        commitment: COMMITMENT,
+        terms: { kind, hash: TERMS },
+      },
     })
     expect(tx.to).toBe(NAME_POLICY)
     expect(decodeFunctionData({ abi: namePolicyTermsAbi, data: tx.data })).toEqual({
@@ -53,7 +59,13 @@ describe('acceptTerms', () => {
     const tx = acceptTerms.transaction({
       client,
       connectorClient,
-      data: { name: 'alice.testing', commitment: COMMITMENT, terms: { kind, hash: TERMS }, intent },
+      data: {
+        name: 'alice.testing',
+        owner: OWNER,
+        commitment: COMMITMENT,
+        terms: { kind, hash: TERMS },
+        intent,
+      },
     })
     expect(tx.to).toBe(NAME_POLICY)
     expect(decodeFunctionData({ abi: withSigAbi, data: tx.data })).toEqual({
@@ -66,6 +78,7 @@ describe('acceptTerms', () => {
     const t = ((key: string) => key) as never
     const data = {
       name: 'alice.testing',
+      owner: OWNER,
       commitment: COMMITMENT,
       terms: { kind: 'general', hash: TERMS },
     } as const

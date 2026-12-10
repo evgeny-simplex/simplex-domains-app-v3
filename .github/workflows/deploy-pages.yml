@@ -50,6 +50,7 @@ jobs:
         env:
           NEXT_PUBLIC_CHAIN_NAME: mainnet
           NEXT_PUBLIC_SIMPLEX_TLD: simplex
+          NEXT_PUBLIC_NAMES_SERVICE_URL: https://badges.simplex.chat
           # Dedicated mainnet RPC (replaces the shared DRPC/Tenderly fallback keys).
           # This Alchemy key is origin-restricted to *.simplex.chat + spend-capped, so
           # it is safe to ship in the bundle. Rotate via Alchemy if abused.

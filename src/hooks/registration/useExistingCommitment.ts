@@ -8,10 +8,9 @@ import {
   Hex,
   toFunctionSelector,
 } from 'viem'
-import { getBlock, getTransactionReceipt, readContract } from 'viem/actions'
+import { getBlock, getTransactionReceipt } from 'viem/actions'
 
 import {
-  ethRegistrarControllerCommitmentsSnippet,
   ethRegistrarControllerCommitSnippet,
   getChainContractAddress,
 } from '@ensdomains/ensjs/contracts'
@@ -27,6 +26,7 @@ import { useAddRecentTransaction } from '../transactions/useAddRecentTransaction
 import { useIsSafeApp } from '../useIsSafeApp'
 import { useQueryOptions } from '../useQueryOptions'
 import { getBlockMetadataByTimestamp } from './utils/getBlockMetadataByTimestamp'
+import { getCommitment } from './utils/getCommitment'
 import { isPolicyCommit, isRelayedPolicyCommit } from './utils/isPolicyCommit'
 
 type UseExistingCommitmentParameters = {
@@ -63,38 +63,6 @@ type QueryKey<TParams extends UseExistingCommitmentParameters> = CreateQueryKey<
   'getExistingCommitment',
   'standard'
 >
-
-const maxCommitmentAgeSnippet = [
-  {
-    inputs: [],
-    name: 'maxCommitmentAge',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: '',
-        type: 'uint256',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-] as const
-
-const getCurrentBlockTimestampSnippet = [
-  {
-    inputs: [],
-    name: 'getCurrentBlockTimestamp',
-    outputs: [
-      {
-        internalType: 'uint256',
-        name: 'timestamp',
-        type: 'uint256',
-      },
-    ],
-    stateMutability: 'view',
-    type: 'function',
-  },
-] as const
 
 const execTransactionSnippet = [
   {
@@ -144,37 +112,15 @@ const getExistingWrappedCommitmentQueryFn =
       client,
       contract: 'ensEthRegistrarController',
     })
-    const multicall3Address = getChainContractAddress({
-      client,
-      contract: 'multicall3',
-    })
+    const existing = await getCommitment(client, commitment)
+    if (!existing) return null
 
-    const [commitmentTimestamp, maxCommitmentAge, blockTimestamp] = await Promise.all([
-      readContract(client, {
-        abi: ethRegistrarControllerCommitmentsSnippet,
-        address: ethRegistrarControllerAddress,
-        functionName: 'commitments',
-        args: [commitment],
-      }),
-      readContract(client, {
-        abi: maxCommitmentAgeSnippet,
-        address: ethRegistrarControllerAddress,
-        functionName: 'maxCommitmentAge',
-      }),
-      readContract(client, {
-        abi: getCurrentBlockTimestampSnippet,
-        address: multicall3Address,
-        functionName: 'getCurrentBlockTimestamp',
-      }),
-    ])
-    if (!commitmentTimestamp || commitmentTimestamp === 0n) return null
-
-    const commitmentAge = blockTimestamp - commitmentTimestamp
+    const commitmentTimestamp = existing.timestamp
     const commitmentTimestampNumber = Number(commitmentTimestamp)
     const existsFailure = () =>
       ({ status: 'commitmentExists', timestamp: commitmentTimestampNumber }) as const
 
-    if (commitmentAge > maxCommitmentAge)
+    if (existing.isExpired)
       return { status: 'commitmentExpired', timestamp: commitmentTimestampNumber } as const
 
     const blockMetadata = await getBlockMetadataByTimestamp(client, {

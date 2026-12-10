@@ -151,7 +151,12 @@ describe('Transactions', () => {
         transactions: [
           {
             name: 'acceptTerms',
-            data: { name: NAME, commitment: committedCommitment(), terms: { kind, hash } },
+            data: {
+              name: NAME,
+              owner: OWNER,
+              commitment: committedCommitment(),
+              terms: { kind, hash },
+            },
           },
         ],
         autoClose: true,
@@ -366,6 +371,7 @@ describe('Transactions', () => {
             name: 'acceptTerms',
             data: {
               name: NAME,
+              owner: TEMPORARY_OWNER,
               commitment: TEMPORARY_OWNER_COMMITMENT,
               terms: { kind: 'general', hash: NEW_GENERAL_TERMS },
               intent: {

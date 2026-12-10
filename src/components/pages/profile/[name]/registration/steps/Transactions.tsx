@@ -449,7 +449,13 @@ const Transactions = ({
   const createAcceptTermsFlow = (acceptedTerms: Terms, intent?: SignedIntent) =>
     createTransactionFlow(acceptTermsKey, {
       transactions: [
-        createTransactionItem('acceptTerms', { name, commitment, terms: acceptedTerms, intent }),
+        createTransactionItem('acceptTerms', {
+          name,
+          owner,
+          commitment,
+          terms: acceptedTerms,
+          intent,
+        }),
       ],
       autoClose: true,
     })
