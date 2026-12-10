@@ -121,7 +121,7 @@ export const useRoleActions = ({ name, roles, details }: Props) => {
         ? {
             type: 'offer-name',
             icon: AeroplaneIcon,
-            label: t('action.send'),
+            label: t('action.move'),
             onClick: () => showOfferNameInput(`offer-name-${name}`, { name }),
           }
         : null,
