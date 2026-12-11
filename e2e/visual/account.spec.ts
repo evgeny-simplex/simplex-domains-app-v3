@@ -70,6 +70,8 @@ test.describe('admin page', () => {
   })
 
   test('admin actions of the owner and guardian', async ({ page, app }) => {
+    test.slow()
+    await register('holdername', HOLDER)
     await app.open('/admin', { accounts: [OWNER] })
     await expect(page.getByText('You are the owner')).toBeVisible()
 
@@ -83,6 +85,14 @@ test.describe('admin page', () => {
     await page.getByRole('button', { name: 'Reserve', exact: true }).click()
     await expect.poll(() => reservationOf('brandname')).toBe(REASONS.indexOf('Trademark'))
     await settled(page)
+    await expect(page.getByText(/^addReservedNames confirmed; skipped/)).toHaveCount(0)
+    await page.getByLabel('Reserve name(s)', { exact: true }).fill('holdername')
+    await page.getByRole('button', { name: 'Reserve', exact: true }).click()
+    await expect(
+      page.getByText('addReservedNames confirmed; skipped (registered or in grace): holdername'),
+    ).toBeVisible()
+    expect(await reservationOf('holdername')).toBe(REASONS.indexOf('None'))
+    await matchScreen(page, 'admin-reserve-skipped.png')
     await page.getByLabel('Unreserve name(s)', { exact: true }).fill('simplex-chat')
     await page.getByRole('button', { name: 'Unreserve', exact: true }).click()
     await expect.poll(() => reservationOf('simplex-chat')).toBe(REASONS.indexOf('None'))
@@ -122,12 +132,12 @@ test('name policy page', async ({ page, app }) => {
   await app.open('/namepolicy')
   await expect(page.getByTestId('name-policy-reserved')).toContainText(`simplex-chat.${TLD}`)
   await expect(page.getByTestId('name-policy-community')).toContainText(`communityname.${TLD}`)
-  await expect(page.getByTestId('name-policy-reserved-count')).toHaveText('840')
+  await expect(page.getByTestId('name-policy-reserved-count')).toHaveText('930')
   await expect(page.getByTestId('name-policy-community-count')).toHaveText('459')
   await matchScreen(page, 'name-policy.png')
 
   await page.getByLabel('Search names', { exact: true }).fill('claim')
   await expect(page.getByTestId('name-policy-community-count')).toHaveText('1 of 459')
-  await expect(page.getByTestId('name-policy-reserved-count')).toHaveText('0 of 840')
+  await expect(page.getByTestId('name-policy-reserved-count')).toHaveText('0 of 930')
   await matchScreen(page, 'name-policy-search.png')
 })

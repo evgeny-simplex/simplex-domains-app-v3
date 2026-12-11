@@ -163,7 +163,9 @@ try {
     await client.waitForTransactionReceipt({ hash })
   }
   await send(addresses.DummyOracle, 'function set(int256 value)', [ETH_USD])
-  await send(addresses.ETHRegistrarController, 'function setPublicSalesOpen(bool open)', [false])
+  await send(addresses.ETHRegistrarController, 'function setDirectRegistrationOpen(bool open)', [
+    false,
+  ])
   await send(addresses.SimplexNamePolicy, 'function setGeneralTerms(string link)', [
     generalTerms.link,
   ])

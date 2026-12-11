@@ -1,5 +1,6 @@
 import { mockFunction, render, screen, userEvent } from '@app/test-utils'
 
+import { encodeAbiParameters, encodeEventTopics, parseAbi, parseAbiParameters } from 'viem'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAccount, useChainId, usePublicClient, useWalletClient } from 'wagmi'
 
@@ -44,6 +45,19 @@ const reads: Record<string, unknown> = {
   communityTermsHash: `0x${'00'.repeat(32)}`,
 }
 const writeContract = vi.fn(async () => '0xabcdef0123')
+const waitForTransactionReceipt = vi.fn(async () => ({ logs: [] }))
+const policyEvents = parseAbi([
+  'event ReservedNameAdded(string name, uint8 reason)',
+  'event ReservedNameSkipped(string name)',
+])
+const reservedLog = {
+  topics: encodeEventTopics({ abi: policyEvents, eventName: 'ReservedNameAdded' }),
+  data: encodeAbiParameters(parseAbiParameters('string, uint8'), ['keptname', 2]),
+}
+const skippedLog = {
+  topics: encodeEventTopics({ abi: policyEvents, eventName: 'ReservedNameSkipped' }),
+  data: encodeAbiParameters(parseAbiParameters('string'), ['heldname']),
+}
 
 const connect = (address: `0x${string}`) => mockFunction(useAccount).mockReturnValue({ address })
 
@@ -54,7 +68,7 @@ describe('admin page', () => {
     mockFunction(usePublicClient).mockReturnValue({
       readContract: async ({ functionName }: { functionName: string }) => reads[functionName],
       getCode: async () => '0x01',
-      waitForTransactionReceipt: async () => ({ logs: [] }),
+      waitForTransactionReceipt,
     } as never)
     mockFunction(useWalletClient).mockReturnValue({ data: { writeContract } } as never)
     mockFunction(useNameTerms).mockReturnValue({ kind: 'general' })
@@ -92,5 +106,18 @@ describe('admin page', () => {
     expect(writeContract).toHaveBeenCalledWith(
       expect.objectContaining({ address: NAME_POLICY, functionName, args: [link] }),
     )
+  })
+
+  it('shows which names of a reservation were skipped', async () => {
+    connect(OWNER)
+    waitForTransactionReceipt.mockResolvedValueOnce({ logs: [reservedLog, skippedLog] } as never)
+    render(<Page />)
+    await userEvent.type(await screen.findByLabelText('Reserve name(s)'), 'keptname, heldname')
+    await userEvent.click(screen.getByRole('button', { name: 'Reserve' }))
+    expect(
+      await screen.findByText(
+        'addReservedNames confirmed; skipped (registered or in grace): heldname',
+      ),
+    ).toBeVisible()
   })
 })

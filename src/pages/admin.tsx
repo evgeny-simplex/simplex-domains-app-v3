@@ -128,6 +128,12 @@ const namePolicyAbi = [
     name: 'CommunityNameSkipped',
     type: 'event',
   },
+  {
+    anonymous: false,
+    inputs: [{ indexed: false, name: 'name', type: 'string' }],
+    name: 'ReservedNameSkipped',
+    type: 'event',
+  },
 ] as const
 
 const REASON_OPTIONS = REASONS.map((label, value) => ({ value: String(value), label })).slice(1)
@@ -372,6 +378,23 @@ function AdminPanel() {
     }
   }
 
+  const reserveNames = async () => {
+    const receipt = await execTx(namePolicy, 'addReservedNames', [
+      reserveLabels,
+      Number(reserveReason),
+    ])
+    if (!receipt) return
+    const skipped = parseEventLogs({
+      abi: namePolicyAbi,
+      logs: receipt.logs,
+      eventName: 'ReservedNameSkipped',
+    }).map(({ args }) => args.name)
+    if (skipped.length)
+      setStatus(
+        `addReservedNames confirmed; skipped (registered or in grace): ${skipped.join(', ')}`,
+      )
+  }
+
   const listCommunityNames = async () => {
     const receipt = await execTx(namePolicy, 'addCommunityNames', [listLabels])
     if (!receipt) return
@@ -527,7 +550,7 @@ function AdminPanel() {
                 value={reserveName}
                 onChange={(e) => setReserveName(e.target.value)}
                 placeholder="one name per line — submitted in a single tx"
-                description="Newline or comma separated. Up to 200 names per tx fit under the per-transaction gas cap."
+                description="Newline or comma separated, up to 200 per tx. Skips registered non-community names."
                 error={reserveNameError}
               />
               <Select
@@ -540,9 +563,7 @@ function AdminPanel() {
               />
               <Button
                 size="small"
-                onClick={() =>
-                  execTx(namePolicy, 'addReservedNames', [reserveLabels, Number(reserveReason)])
-                }
+                onClick={reserveNames}
                 disabled={!reserveLabels.length || !!reserveNameError}
               >
                 Reserve

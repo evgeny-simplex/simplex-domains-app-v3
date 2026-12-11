@@ -91,7 +91,7 @@ const controllerAbi = parseAbi([
   'function register(Registration registration) payable',
   'function rentPrice(string label, uint256 duration) view returns ((uint256 base, uint256 premium))',
   'function minCharLength() view returns (uint8)',
-  'function setPublicSalesOpen(bool open)',
+  'function setDirectRegistrationOpen(bool open)',
   'function unregister(string label, uint256 until)',
 ])
 const sponsorAdminAbi = parseAbi([
@@ -150,7 +150,7 @@ export const setPublicSalesOpen = async (open: boolean) =>
     await walletOf(OWNER).writeContract({
       address: CONTRACTS.ETHRegistrarController,
       abi: controllerAbi,
-      functionName: 'setPublicSalesOpen',
+      functionName: 'setDirectRegistrationOpen',
       args: [open],
     }),
   )
@@ -329,6 +329,9 @@ export const expiryOf = (label: string) =>
 
 export const advancePastExpiry = async (label: string, days: bigint) =>
   advance((await expiryOf(label)) - (await latestTimestamp()) + days * ONE_DAY)
+
+export const advancePastDisputePeriod = async (label: string) =>
+  advance((await disputeUntil(label)) - (await latestTimestamp()) + 1n)
 
 export const setText = async (name: string, holder: User, key: string, value: string) =>
   confirm(

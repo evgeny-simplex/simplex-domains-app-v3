@@ -55,6 +55,7 @@ const matchTabs = async (page: Page, viewer: 'holder' | 'visitor') => {
 
   await showTab(page, 'ownership')
   await expect(page.getByTestId('expiry-panel-grace-period')).toBeVisible()
+  await expect(page.getByTestId('expiry-panel-dispute-period')).toBeVisible()
   await expect(page.getByTestId('expiry-action-extend')).toHaveCount(editors)
   await matchScreen(page, `${viewer}-ownership.png`)
 

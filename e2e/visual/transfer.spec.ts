@@ -5,6 +5,7 @@ import { Web3RequestKind } from '@ensdomains/headless-web3-provider'
 
 import {
   accountOf,
+  advancePastDisputePeriod,
   CONTACT_LINKS,
   createSubname,
   expiryOf,
@@ -200,9 +201,10 @@ test('claiming a name in its dispute period', async ({ page, app }) => {
   await matchScreen(page, 'dispute-claimed-ownership.png')
 })
 
-test('claiming a name without a dispute period', async ({ page, app }) => {
+test('claiming a name after its dispute period', async ({ page, app }) => {
   const label = 'claimedname'
   await register(label, HOLDER)
+  await advancePastDisputePeriod(label)
   await offer(label, HOLDER, RECIPIENT)
   await app.open(`/${label}.${TLD}`, { accounts: [RECIPIENT] })
   await openClaim(page, label, 'claim')
@@ -218,6 +220,7 @@ test('claiming a name without a dispute period', async ({ page, app }) => {
 test('claiming a community name', async ({ page, app }) => {
   const label = 'communityclaim'
   await register(label, HOLDER)
+  await advancePastDisputePeriod(label)
   await offer(label, HOLDER, RECIPIENT)
   await app.open(`/${label}.${TLD}`, { accounts: [RECIPIENT] })
   await openClaim(page, label, 'community-claim')
@@ -245,6 +248,7 @@ test('claiming a name with subnodes outside the subname registrar', async ({ pag
 test('extending a name as its holder', async ({ page, app }) => {
   const label = 'extendedname'
   await register(label, HOLDER)
+  await advancePastDisputePeriod(label)
   await app.open(`/${label}.${TLD}?tab=ownership`, { accounts: [HOLDER] })
   await page.getByTestId('expiry-action-extend').click()
   await extendAsHolder(page, label, 'extend')
@@ -258,6 +262,7 @@ test('extending a name as its holder', async ({ page, app }) => {
 test('extending a community name as its holder', async ({ page, app }) => {
   const label = 'communityname'
   await register(label, HOLDER)
+  await advancePastDisputePeriod(label)
   await app.open(`/${label}.${TLD}?tab=ownership`, { accounts: [HOLDER] })
   await page.getByTestId('expiry-action-extend').click()
   await extendAsHolder(page, label, 'community-extend')
@@ -284,6 +289,7 @@ test('extending a name in its dispute period', async ({ page, app }) => {
 test('a renewal link opened by the holder', async ({ page, app }) => {
   const label = 'renewedname'
   await register(label, HOLDER)
+  await advancePastDisputePeriod(label)
   await app.open(`/${label}.${TLD}?renew=31536000`, { accounts: [HOLDER] })
   await expect(page.getByTestId('extend-names-modal')).toBeVisible()
   await extendAsHolder(page, label, 'renew-link')
