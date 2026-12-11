@@ -7,17 +7,12 @@ import { QuestionTooltip } from '@app/components/@molecules/QuestionTooltip/Ques
 import { safeDateObj } from '@app/utils/date'
 
 type Props = {
-  type:
-    | 'expiry'
-    | 'grace-period'
-    | 'dispute-period'
-    | 'registration'
-    | 'parent-expiry'
-    | 'parent-grace-period'
+  type: 'expiry' | 'grace-period' | 'registration' | 'parent-expiry' | 'parent-grace-period'
   link?: string
   tooltip?: string
   supportLink?: string
-} & ({ date: Date } | { note: string })
+  date: Date
+}
 
 const Container = styled.div(({ theme }) => [
   css`
@@ -65,9 +60,9 @@ const Body = styled.div(
   `,
 )
 
-export const ExpiryPanel = ({ type, link, tooltip, supportLink, ...value }: Props) => {
+export const ExpiryPanel = ({ type, link, tooltip, supportLink, date }: Props) => {
   const { t } = useTranslation('profile')
-  const _date = 'date' in value ? safeDateObj(value.date) : undefined
+  const _date = safeDateObj(date)
   const timestamp = type === 'expiry' ? _date?.getTime() : undefined
   return (
     <Container data-testid={`expiry-panel-${type}`} data-timestamp={timestamp}>
@@ -91,30 +86,22 @@ export const ExpiryPanel = ({ type, link, tooltip, supportLink, ...value }: Prop
         {tooltip && <QuestionTooltip content={tooltip} link={supportLink} />}
       </Header>
       <Body>
-        {'note' in value ? (
-          <Typography fontVariant="body" color="text">
-            {value.note}
-          </Typography>
-        ) : (
-          <>
-            <Typography fontVariant="body" color="text">
-              {_date?.toLocaleDateString(undefined, {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-              })}
-            </Typography>
-            <Typography fontVariant="small" color="grey">
-              {_date?.toLocaleTimeString(undefined, {
-                hour: 'numeric',
-                minute: 'numeric',
-                second: 'numeric',
-                timeZoneName: 'short',
-                hour12: false,
-              })}
-            </Typography>
-          </>
-        )}
+        <Typography fontVariant="body" color="text">
+          {_date?.toLocaleDateString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          })}
+        </Typography>
+        <Typography fontVariant="small" color="grey">
+          {_date?.toLocaleTimeString(undefined, {
+            hour: 'numeric',
+            minute: 'numeric',
+            second: 'numeric',
+            timeZoneName: 'short',
+            hour12: false,
+          })}
+        </Typography>
       </Body>
     </Container>
   )

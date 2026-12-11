@@ -30,7 +30,6 @@ import {
   matchDialog,
   matchDialogAt,
   matchScreen,
-  matchTooltip,
   matchTransactionDialog,
   networkFeeEstimated,
   refuseTransaction,
@@ -192,12 +191,10 @@ test('claiming a name in its dispute period', async ({ page, app }) => {
   await offer(label, HOLDER, RECIPIENT)
   await app.open(`/${label}.${TLD}`, { accounts: [RECIPIENT] })
   await openClaim(page, label, 'dispute-claim')
-  await page.getByTestId('claim-name-acknowledge-dispute').check()
-  await matchDialog(page, 'dispute-claim-acknowledged')
   await claim(page, label, 'dispute-claim')
 
   await app.goto(`/${label}.${TLD}?tab=ownership`)
-  await expect(page.getByTestId('expiry-panel-dispute-period')).toBeVisible()
+  await expect(page.getByTestId('expiry-panel-expiry')).toBeVisible()
   await matchScreen(page, 'dispute-claimed-ownership.png')
 })
 
@@ -208,12 +205,10 @@ test('claiming a name after its dispute period', async ({ page, app }) => {
   await offer(label, HOLDER, RECIPIENT)
   await app.open(`/${label}.${TLD}`, { accounts: [RECIPIENT] })
   await openClaim(page, label, 'claim')
-  await expect(page.getByTestId('claim-name-acknowledge-dispute')).toHaveCount(0)
   await claim(page, label, 'claim')
 
   await app.goto(`/${label}.${TLD}?tab=ownership`)
   await expect(page.getByTestId('expiry-panel-expiry')).toBeVisible()
-  await expect(page.getByTestId('expiry-panel-dispute-period')).toHaveCount(0)
   await matchScreen(page, 'claimed-ownership.png')
 })
 
@@ -273,15 +268,8 @@ test('extending a name in its dispute period', async ({ page, app }) => {
   await setAllowance(HOLDER, 1000)
   await registerWithAllowance(label, HOLDER)
   await app.open(`/${label}.${TLD}?tab=ownership`, { accounts: [HOLDER] })
-  await expect(page.getByTestId('expiry-panel-dispute-period')).toBeVisible()
-  await matchScreen(page, 'dispute-ownership.png')
-  await matchTooltip(
-    page,
-    page.getByTestId('expiry-panel-dispute-period').getByTestId('question-icon'),
-    'dispute-period-tooltip.png',
-  )
   await page.getByTestId('expiry-action-extend').click()
-  await expect(page.getByTestId('extend-names-dispute-period')).toBeVisible()
+  await expect(page.getByTestId('extend-names-extendable-from')).toBeVisible()
   await expect(page.getByTestId('extend-names-confirm')).toBeDisabled()
   await matchDialog(page, 'extend-dispute-period')
 })

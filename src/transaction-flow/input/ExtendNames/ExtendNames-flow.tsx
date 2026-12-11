@@ -80,7 +80,7 @@ const RENEWAL_REVERT_MESSAGES: Partial<Record<RevertErrorName, string>> = {
   TermsMismatch: 'input.extendNames.errors.termsMismatch',
   ExpiryMismatch: 'input.extendNames.errors.expiryMismatch',
   TermsNotAccepted: 'input.extendNames.errors.termsNotAccepted',
-  DisputePeriodNotOver: 'input.extendNames.errors.disputePeriodNotOver',
+  DisputePeriodNotOver: 'input.extendNames.errors.notExtendableYet',
 }
 
 const PlusMinusWrapper = styled.div(
@@ -494,8 +494,8 @@ const ExtendNames = ({
             </Helper>
           ))
           .with(['registration', false, { reason: 'disputePeriod' }], ([, , { date }]) => (
-            <Helper alert="info" data-testid="extend-names-dispute-period">
-              {t('input.extendNames.disputePeriod', { date: formatFullExpiry(date) })}
+            <Helper alert="info" data-testid="extend-names-extendable-from">
+              {t('input.extendNames.extendableFrom', { date: formatFullExpiry(date) })}
             </Helper>
           ))
           .with(['registration', false, { reason: 'tooEarly' }], ([, , { date }]) => (
@@ -504,8 +504,8 @@ const ExtendNames = ({
             </Helper>
           ))
           .with(['registration', false, { reason: 'disputeUnknown' }], () => (
-            <Helper alert="error" data-testid="extend-names-dispute-failed">
-              {t('input.extendNames.disputeFailed')}
+            <Helper alert="error" data-testid="extend-names-extendable-from-failed">
+              {t('input.extendNames.extendableFromFailed')}
             </Helper>
           ))
           .otherwise(() => (

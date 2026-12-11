@@ -104,11 +104,6 @@
               "title": "Grace period ends",
               "tooltip": "A 90 day grace window after expiration, when the name can still be extended but not re-registered."
             },
-            "dispute-period": {
-              "title": "Dispute period ends",
-              "tooltip": "Until then, the registration can be ended if the payment is disputed, reversed or refunded in full, and the name can't be extended.",
-              "unknown": "The dispute period of this name could not be read."
-            },
             "registration": {
               "title": "Registered"
             },

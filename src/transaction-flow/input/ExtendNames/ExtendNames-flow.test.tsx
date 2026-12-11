@@ -259,7 +259,7 @@ describe('Extendnames', () => {
       />,
     )
     expect(mockUseDisputeEnd).toHaveBeenLastCalledWith({ name: 'nick.simplex' })
-    expect(screen.getByTestId('extend-names-dispute-period')).toBeVisible()
+    expect(screen.getByTestId('extend-names-extendable-from')).toBeVisible()
     expect(screen.getByTestId('extend-names-confirm')).toHaveAttribute('disabled')
     expect(mockUseEstimateGasWithStateOverride).toHaveBeenLastCalledWith(
       expect.objectContaining({ enabled: false }),
@@ -290,7 +290,7 @@ describe('Extendnames', () => {
         }}
       />,
     )
-    expect(screen.getByTestId('extend-names-dispute-failed')).toBeVisible()
+    expect(screen.getByTestId('extend-names-extendable-from-failed')).toBeVisible()
     expect(screen.getByTestId('extend-names-confirm')).toHaveAttribute('disabled')
     expect(mockUseEstimateGasWithStateOverride).toHaveBeenLastCalledWith(
       expect.objectContaining({ enabled: false }),
@@ -313,7 +313,7 @@ describe('Extendnames', () => {
       />,
     )
     expect(screen.getByTestId('extend-names-too-early')).toBeVisible()
-    expect(screen.queryByTestId('extend-names-dispute-period')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('extend-names-extendable-from')).not.toBeInTheDocument()
   })
   it('should name the dispute end when it comes after the earliest extension', () => {
     mockExpiryAhead(MAX_REGISTRATION_DURATION - ONE_YEAR + ONE_DAY)
@@ -331,7 +331,7 @@ describe('Extendnames', () => {
         }}
       />,
     )
-    expect(screen.getByTestId('extend-names-dispute-period')).toBeVisible()
+    expect(screen.getByTestId('extend-names-extendable-from')).toBeVisible()
     expect(screen.queryByTestId('extend-names-too-early')).not.toBeInTheDocument()
   })
   it.each(['general', 'community'] as const)(
@@ -526,7 +526,7 @@ describe('Extendnames', () => {
     ['TermsMismatch', [TERMS, TERMS], 'termsMismatch'],
     ['ExpiryMismatch', [1n, 2n], 'expiryMismatch'],
     ['TermsNotAccepted', ['nick'], 'termsNotAccepted'],
-    ['DisputePeriodNotOver', [1n], 'disputePeriodNotOver'],
+    ['DisputePeriodNotOver', [1n], 'notExtendableYet'],
   ] as const)(
     'should say why a renewal that reverts with %s fails, and offer no Next for it',
     (errorName, args, text) => {

@@ -260,10 +260,7 @@
         "description": "After the move, remove every record the name holds on its resolver. This costs additional gas."
       },
       "acknowledge": "I accept that the records and subnames listed above stay with the name after I confirm the move.",
-      "acceptIncomplete": "I accept the subnodes this app could not check.",
-      "disputePeriod": "Until {{date}}, the registration of {{name}} can be ended if the payment is disputed, reversed or refunded in full. If it is ended, anyone can register it.",
-      "acknowledgeDispute": "I accept that the registration of this name can be ended before its dispute period ends.",
-      "disputeFailed": "The dispute period of this name could not be read, so the move cannot be confirmed now."
+      "acceptIncomplete": "I accept the subnodes this app could not check."
     },
     "extendNames": {
       "title_one": "Extend {{name}}",
@@ -284,14 +281,14 @@
       "reserved_one": "{{names}} is reserved and cannot be renewed.",
       "reserved_other": "{{names}} are reserved and cannot be renewed.",
       "tooEarly": "A name can expire at most three years ahead. This one can be extended by a year from {{date}}.",
-      "disputePeriod": "This name can't be extended before its dispute period ends on {{date}}.",
-      "disputeFailed": "The dispute period of this name could not be read, so it can't be extended now.",
+      "extendableFrom": "This name can be extended from {{date}}.",
+      "extendableFromFailed": "The date from which this name can be extended could not be read, so it can't be extended now.",
       "errors": {
         "notHolder": "Only the wallet that controls this name can extend it.",
         "termsMismatch": "The terms changed. Review them and try again.",
         "expiryMismatch": "The name's expiry changed. Open Extend again.",
         "termsNotAccepted": "Accept the terms to extend this name.",
-        "disputePeriodNotOver": "The dispute period of this name has not ended yet. Try again later."
+        "notExtendableYet": "This name can't be extended yet. Try again later."
       }
     },
     "transferProfile": {
