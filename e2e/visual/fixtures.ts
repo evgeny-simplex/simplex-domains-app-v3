@@ -39,6 +39,9 @@ export const TERMS_TITLE = 'SimpleX Names Conditions of Use'
 export const USER_REJECTED = 'User rejected the request.'
 export const NAME_CHECK = 'https://badges.simplex.chat/api/name/check'
 export const UNAVAILABLE_LABEL = 'unavailablename'
+export const OWNER_REFUSED = 'We cannot register a name to this address. Please contact support.'
+export const refuseOwner = (route: Route) =>
+  route.fulfill({ json: { unavailable: false, walletRefused: true } })
 const USER_REJECTION = { code: 4001, message: USER_REJECTED }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

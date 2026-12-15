@@ -1,10 +1,11 @@
-import { type Page } from '@playwright/test'
+import { type Page, type Route } from '@playwright/test'
 import { zeroAddress } from 'viem'
 
 import { Web3RequestKind } from '@ensdomains/headless-web3-provider'
 
 import {
   accountOf,
+  advance,
   advancePastDisputePeriod,
   CONTACT_LINKS,
   createSubname,
@@ -31,11 +32,16 @@ import {
   matchDialogAt,
   matchScreen,
   matchTransactionDialog,
+  NAME_CHECK,
   networkFeeEstimated,
+  OWNER_REFUSED,
+  refuseOwner,
   refuseTransaction,
   TERMS_TITLE,
   test,
+  transactionDialog,
   USER_REJECTED,
+  type App,
 } from './fixtures'
 
 const HOLDER: User = 'user2'
@@ -272,6 +278,66 @@ test('extending a name in its dispute period', async ({ page, app }) => {
   await expect(page.getByTestId('extend-names-extendable-from')).toBeVisible()
   await expect(page.getByTestId('extend-names-confirm')).toBeDisabled()
   await matchDialog(page, 'extend-dispute-period')
+})
+
+const openRenewalAccepted = async (page: Page, app: App, label: string) => {
+  await register(label, HOLDER)
+  await advancePastDisputePeriod(label)
+  await app.open(`/${label}.${TLD}?tab=ownership`, { accounts: [HOLDER] })
+  await page.getByTestId('expiry-action-extend').click()
+  await expect(page.getByTestId('terms-text')).toContainText(TERMS_TITLE)
+  await acceptTerms(page)
+  await expect(page.getByTestId('extend-names-confirm')).toBeEnabled()
+  await networkFeeEstimated(page)
+}
+
+const renewAfterTheTerms = async (
+  page: Page,
+  app: App,
+  label: string,
+  answer: (route: Route) => Promise<void>,
+) => {
+  await openRenewalAccepted(page, app, label)
+  await page.getByTestId('extend-names-confirm').click()
+  await completeTransactions(page)
+  await page.route(NAME_CHECK, answer)
+  await advance(300n)
+  await app.syncClock()
+  const expiry = await expiryOf(label)
+  await page.getByTestId('transaction-modal-complete-button').click()
+  return expiry
+}
+
+test('a renewal by a listed holder', async ({ page, app }) => {
+  const label = 'extendedname'
+  await openRenewalAccepted(page, app, label)
+  const expiry = await expiryOf(label)
+  await page.route(NAME_CHECK, refuseOwner)
+  await page.getByTestId('extend-names-confirm').click()
+  await expect(transactionDialog(page)).toContainText(OWNER_REFUSED)
+  await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+  await matchDialog(page, 'extend-refused-terms')
+  expect(await expiryOf(label)).toBe(expiry)
+})
+
+test('a renewal by a holder listed after its terms acceptance', async ({ page, app }) => {
+  const label = 'extendedname'
+  const expiry = await renewAfterTheTerms(page, app, label, refuseOwner)
+  await expect(transactionDialog(page)).toContainText(OWNER_REFUSED)
+  await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+  await matchDialog(page, 'extend-refused')
+  expect(await expiryOf(label)).toBe(expiry)
+})
+
+test('a renewal while the name cannot be checked', async ({ page, app }) => {
+  const label = 'extendedname'
+  const expiry = await renewAfterTheTerms(page, app, label, (route) => route.abort())
+  await expect(transactionDialog(page)).toContainText(
+    `${label}.${TLD} could not be checked, and is checked again on the next block.`,
+  )
+  await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+  await matchDialog(page, 'extend-unchecked')
+  expect(await expiryOf(label)).toBe(expiry)
 })
 
 test('a renewal link opened by the holder', async ({ page, app }) => {

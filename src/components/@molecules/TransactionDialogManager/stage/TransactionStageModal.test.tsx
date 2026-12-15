@@ -6,7 +6,7 @@ import { createInstance } from 'i18next'
 import { ComponentProps } from 'react'
 import { Account, HttpRequestError, TransactionRequest } from 'viem'
 import { estimateGas, prepareTransactionRequest } from 'viem/actions'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useClient, useConnections, useConnectorClient, useSendTransaction } from 'wagmi'
 
 import common from '@app/../public/locales/en/common.json'
@@ -15,6 +15,7 @@ import { useChainName } from '@app/hooks/chain/useChainName'
 import { useAddRecentTransaction } from '@app/hooks/transactions/useAddRecentTransaction'
 import { useRecentTransactions } from '@app/hooks/transactions/useRecentTransactions'
 import { useIsSafeApp } from '@app/hooks/useIsSafeApp'
+import { checkName } from '@app/hooks/useNameCheck'
 import withdrawOffer from '@app/transaction-flow/transaction/withdrawOffer'
 import { GenericTransaction } from '@app/transaction-flow/types'
 import { createAccessList } from '@app/utils/query/createAccessList'
@@ -55,6 +56,13 @@ vi.mock('@wagmi/core', async () => {
 
 vi.mock('wagmi')
 vi.mock('viem/actions')
+vi.mock('@app/hooks/useNameCheck', async (importOriginal) => {
+  const actual = await importOriginal<{ checkName: typeof checkName }>()
+  return { ...actual, checkName: vi.fn(actual.checkName) }
+})
+
+const mockCheckName = vi.mocked(checkName)
+const actualCheckName = mockCheckName.getMockImplementation()!
 
 const mockTransactionRequest: TransactionRequest = {
   data: '0x1896f70a516f53deb2dac3f055f1db1fbd64c12640aa29059477103c3ef28806f15929250000000000000000000000004976fb03c32e5b8cfe2b6ccb31c09ba78ebaba41',
@@ -147,6 +155,10 @@ const clickRequest = async () => {
 describe('TransactionStageModal', () => {
   mockUseRecentTransactions.mockReturnValue([])
   mockUseSendTransaction.mockReturnValue({})
+
+  afterEach(() => {
+    mockCheckName.mockImplementation(actualCheckName)
+  })
 
   beforeEach(() => {
     mockUseClient.mockReturnValue({})
@@ -410,6 +422,25 @@ describe('TransactionStageModal', () => {
         expect(mockDispatch).toBeCalledWith({
           name: 'setTransactionHash',
           payload: { hash: '0x123', key: 'test' },
+        })
+      })
+      it('should show the refusal of a listed wallet and disable confirm for a renewal', async () => {
+        mockCheckName.mockResolvedValue({ unavailable: false, walletRefused: true })
+        await renderHelper({
+          transaction: {
+            name: 'extendNames',
+            data: { names: ['alicebakery.simplex'], duration: 31536000 },
+          } as unknown as GenericTransaction,
+        })
+        await waitFor(() =>
+          expect(
+            screen.getByText('We cannot register a name to this address. Please contact support.'),
+          ).toBeVisible(),
+        )
+        expect(screen.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
+        expect(mockCheckName).toHaveBeenCalledWith({
+          name: 'alicebakery.simplex',
+          owner: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
         })
       })
     })

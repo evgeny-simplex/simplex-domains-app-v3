@@ -48,6 +48,20 @@ const REGISTRATION = {
   resolverAddress: zeroAddress,
 } as const
 
+const RENEWALS = {
+  acceptRenewalTerms: {
+    name: 'alicebakery.simplex',
+    expires: 1n,
+    duration: 31536000,
+    terms: { kind: 'general', hash: zeroHash },
+  },
+  extendNames: {
+    names: ['alicebakery.simplex', 'bob.simplex'],
+    duration: 31536000,
+    hasWrapped: false,
+  },
+} as const
+
 const OWNER_REFUSED = 'We cannot register a name to this address. Please contact support.'
 const UNCHECKED =
   'alicebakery.simplex could not be checked, and is checked again on the next block.'
@@ -200,8 +214,29 @@ describe('createTransactionRequestQueryFn', () => {
     },
   )
 
+  it.each(['acceptRenewalTerms', 'extendNames'] as const)(
+    'should create %s for a connected account not refused',
+    async (name) => {
+      answered(true)
+      expect((await createRequest(name, {}, RENEWALS[name])).data).not.toBeNull()
+      expect(mockCheckName).toHaveBeenCalledWith({ name: 'alicebakery.simplex', owner: ACCOUNT })
+    },
+  )
+
   it.each([
-    'extendNames',
+    ['acceptRenewalTerms', 'for a refused account', () => answered(true, true), OWNER_REFUSED],
+    ['acceptRenewalTerms', 'that could not be checked', () => unanswered(), UNCHECKED],
+    ['extendNames', 'for a refused account', () => answered(true, true), OWNER_REFUSED],
+    ['extendNames', 'that could not be checked', () => unanswered(), UNCHECKED],
+  ] as const)('should create no %s %s', async (name, _, setAnswer, message) => {
+    setAnswer()
+    const { data, error } = await createRequest(name, {}, RENEWALS[name])
+    expect(data).toBeNull()
+    expect(error?.message).toBe(message)
+    expect(mockCreateTransactionRequest).not.toHaveBeenCalled()
+  })
+
+  it.each([
     'offerName',
     'claimName',
     'createSubname',
