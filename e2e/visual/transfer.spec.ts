@@ -5,6 +5,7 @@ import { Web3RequestKind } from '@ensdomains/headless-web3-provider'
 
 import {
   accountOf,
+  advance,
   advancePastDisputePeriod,
   CONTACT_LINKS,
   createSubname,
@@ -300,6 +301,8 @@ const renewAfterTheTerms = async (
   await page.getByTestId('extend-names-confirm').click()
   await completeTransactions(page)
   await page.route(NAME_CHECK, answer)
+  await advance(300n)
+  await app.syncClock()
   await page.getByTestId('transaction-modal-complete-button').click()
 }
 
