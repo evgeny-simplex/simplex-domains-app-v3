@@ -61,6 +61,7 @@ const simplexControllerErrors = parseAbi([
   'error AlreadyFrozen()',
   'error Frozen()',
   'error PublicSalesClosed()',
+  'error DirectRegistrationClosed()',
   'error OwnerMustBeCaller()',
   'error NotSponsor()',
   'error DisputeDaysOutOfRange(uint256 disputeDays)',

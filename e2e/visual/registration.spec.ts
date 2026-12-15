@@ -13,7 +13,7 @@ import {
   holderOf,
   register,
   setAllowance,
-  setPublicSalesOpen,
+  setDirectRegistrationOpen,
   subnameHolderOf,
   textOf,
   TLD,
@@ -104,14 +104,14 @@ const registerOnPayablePath = async (page: Page, app: App, label: string, screen
 }
 
 test('registration on the payable path under the general terms', async ({ page, app }) => {
-  await setPublicSalesOpen(true)
+  await setDirectRegistrationOpen(true)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await expect(page.getByText('SimpleX general terms', { exact: true })).toBeVisible()
   await registerOnPayablePath(page, app, 'freshname', 'general')
 })
 
 test('registration on the payable path under the community terms', async ({ page, app }) => {
-  await setPublicSalesOpen(true)
+  await setDirectRegistrationOpen(true)
   await app.open(`/communityname.${TLD}/register`, { accounts: [BUYER] })
   await expect(page.getByText('Community name', { exact: true })).toBeVisible()
   await registerOnPayablePath(page, app, 'communityname', 'community')
@@ -122,7 +122,7 @@ test('re-registration of a name after its grace period', async ({ page, app }) =
   await register(label, PREVIOUS_HOLDER)
   await createSubname(`${label}.${TLD}`, 'mobile', PREVIOUS_HOLDER)
   await advancePastExpiry(label, GRACE_PERIOD_DAYS + 1n)
-  await setPublicSalesOpen(true)
+  await setDirectRegistrationOpen(true)
   await app.open(`/${label}.${TLD}`, { accounts: [BUYER] })
   await expect(page.getByText(`Register ${label}.${TLD}`, { exact: true })).toBeVisible()
   await registerOnPayablePath(page, app, label, 'reregistration')
@@ -130,7 +130,7 @@ test('re-registration of a name after its grace period', async ({ page, app }) =
 })
 
 test('registration of a name that the store does not sell', async ({ page, app }) => {
-  await setPublicSalesOpen(true)
+  await setDirectRegistrationOpen(true)
   await app.open(`/${UNAVAILABLE_LABEL}.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
   await expect(page.getByTestId('name-unavailable')).toContainText(
@@ -142,7 +142,7 @@ test('registration of a name that the store does not sell', async ({ page, app }
 })
 
 test('registration while the name cannot be checked', async ({ page, app }) => {
-  await setPublicSalesOpen(true)
+  await setDirectRegistrationOpen(true)
   await page.route(NAME_CHECK, (route) => route.abort())
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
@@ -156,7 +156,7 @@ test('registration while the name cannot be checked', async ({ page, app }) => {
 })
 
 test('registration of a name made unavailable before its commit', async ({ page, app }) => {
-  await setPublicSalesOpen(true)
+  await setDirectRegistrationOpen(true)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
   await page.getByTestId('next-button').click()
@@ -179,7 +179,7 @@ const refuseOwner = (route: Route) =>
   route.fulfill({ json: { unavailable: false, walletRefused: true } })
 
 test('registration to a listed owner', async ({ page, app }) => {
-  await setPublicSalesOpen(true)
+  await setDirectRegistrationOpen(true)
   await page.route(NAME_CHECK, refuseOwner)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
@@ -192,7 +192,7 @@ test('registration to a listed owner', async ({ page, app }) => {
 })
 
 test('registration of an owner listed before the commit', async ({ page, app }) => {
-  await setPublicSalesOpen(true)
+  await setDirectRegistrationOpen(true)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
   await page.getByTestId('next-button').click()
@@ -212,7 +212,7 @@ const registerAfterTheCommit = async (
   app: App,
   answer: (route: Route) => Promise<void>,
 ) => {
-  await setPublicSalesOpen(true)
+  await setDirectRegistrationOpen(true)
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await acceptTerms(page)
   await page.getByTestId('next-button').click()
@@ -246,7 +246,7 @@ test('registration after the commit while the name cannot be checked', async ({ 
   expect(await expiryOf('freshname')).toBe(0n)
 })
 
-test('pricing while public sales are closed', async ({ page, app }) => {
+test('pricing while direct registration is closed', async ({ page, app }) => {
   await app.open(`/freshname.${TLD}/register`, { accounts: [BUYER] })
   await expect(page.getByTestId('public-sales-closed')).toContainText(
     'Registration is not open yet.',
@@ -255,7 +255,7 @@ test('pricing while public sales are closed', async ({ page, app }) => {
 })
 
 test('pricing without a connected wallet', async ({ page, app }) => {
-  await setPublicSalesOpen(true)
+  await setDirectRegistrationOpen(true)
   await app.open(`/freshname.${TLD}/register`)
   await expect(page.getByTestId('terms-text')).toContainText(TERMS_TITLE)
   await expect(connectButton(page)).toBeVisible()
@@ -263,7 +263,10 @@ test('pricing without a connected wallet', async ({ page, app }) => {
   await matchScreen(page, 'no-wallet-pricing.png')
 })
 
-test('registration from a registrar allowance while sales are closed', async ({ page, app }) => {
+test('registration from a registrar allowance while direct registration is closed', async ({
+  page,
+  app,
+}) => {
   const label = 'partnername'
   await setAllowance(PARTNER, 1000)
   await app.open(`/${label}.${TLD}/register`, { accounts: [PARTNER] })

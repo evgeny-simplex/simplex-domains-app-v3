@@ -34,6 +34,18 @@ describe('getReadableError', () => {
     expect(getReadableError(new RawContractError({ data }))?.message).toBe(errorName)
   })
 
+  it.each(['PublicSalesClosed', 'DirectRegistrationClosed'] as const)(
+    'names the error %s of a registration while direct registration is closed',
+    (errorName) => {
+      const abi = parseAbi(['error PublicSalesClosed()', 'error DirectRegistrationClosed()'])
+      const data = encodeErrorResult({ abi, errorName })
+      expect(getReadableError(new RawContractError({ data }))).toEqual({
+        message: errorName,
+        type: 'contract',
+      })
+    },
+  )
+
   it('names the error in the revert data that the node returns', () => {
     const data = encodeErrorResult({
       abi: parseAbi(['error NotHolder(string name)']),

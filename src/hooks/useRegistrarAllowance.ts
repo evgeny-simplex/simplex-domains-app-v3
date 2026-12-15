@@ -6,8 +6,8 @@ import { sponsorAbi } from '@app/utils/snrcSponsor'
 
 import { useAccountSafely } from './account/useAccountSafely'
 
-const rentPriceUsdAbi = parseAbi([
-  'function rentPriceUSD(string label, uint256 duration) view returns ((uint256 base, uint256 premium))',
+const resolutionPriceUsdAbi = parseAbi([
+  'function resolutionPriceUSD(string label, uint256 duration) view returns ((uint256 base, uint256 premium))',
 ])
 
 export type AllowanceStatus = 'loading' | 'error' | 'none' | 'allowance'
@@ -56,8 +56,8 @@ export const useRegistrarAllowance = ({ name, seconds }: { name: string; seconds
 
   const price = useReadContract({
     address: ETHRegistrarController as Address | undefined,
-    abi: rentPriceUsdAbi,
-    functionName: 'rentPriceUSD',
+    abi: resolutionPriceUsdAbi,
+    functionName: 'resolutionPriceUSD',
     args: [name.split('.')[0], BigInt(seconds)],
     query: { enabled },
   })

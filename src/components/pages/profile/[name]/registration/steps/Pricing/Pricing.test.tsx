@@ -493,7 +493,7 @@ describe('Pricing', () => {
     expect(mockUseReadContract).toHaveBeenCalledWith(
       expect.objectContaining({
         address: CONTROLLER,
-        functionName: 'rentPriceUSD',
+        functionName: 'resolutionPriceUSD',
         args: ['alicebob', BigInt(yearsToSeconds(2))],
       }),
     )
@@ -715,7 +715,7 @@ describe('Pricing', () => {
       await userEvent.click(screen.getByTestId('choose-longest'))
       expect(mockUseReadContract).toHaveBeenCalledWith(
         expect.objectContaining({
-          functionName: 'rentPriceUSD',
+          functionName: 'resolutionPriceUSD',
           args: ['alicebob', BigInt(yearsToSeconds(maxYears))],
         }),
       )

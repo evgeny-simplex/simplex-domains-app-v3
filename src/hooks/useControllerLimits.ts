@@ -41,7 +41,7 @@ const controllerAbi = [
   },
   {
     inputs: [],
-    name: 'publicSalesOpen',
+    name: 'directRegistrationOpen',
     outputs: [{ type: 'bool' }],
     stateMutability: 'view',
     type: 'function',
@@ -64,7 +64,11 @@ export const useControllerLimits = () => {
           { address: controllerAddress!, abi: controllerAbi, functionName: 'smpxNft' },
           { address: controllerAddress!, abi: controllerAbi, functionName: 'tldSuffix' },
           { address: controllerAddress!, abi: controllerAbi, functionName: 'prices' },
-          { address: controllerAddress!, abi: controllerAbi, functionName: 'publicSalesOpen' },
+          {
+            address: controllerAddress!,
+            abi: controllerAbi,
+            functionName: 'directRegistrationOpen',
+          },
         ]
       : [],
     query: { enabled, staleTime: 60_000 },

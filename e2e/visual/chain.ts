@@ -145,7 +145,7 @@ export const resetChain = async () => {
   await anvil.mine({ blocks: 1 })
 }
 
-export const setPublicSalesOpen = async (open: boolean) =>
+export const setDirectRegistrationOpen = async (open: boolean) =>
   confirm(
     await walletOf(OWNER).writeContract({
       address: CONTRACTS.ETHRegistrarController,
@@ -236,7 +236,7 @@ export const register = async (label: string, owner: User) => {
     functionName: 'rentPrice',
     args: [label, TWO_YEARS],
   })
-  await setPublicSalesOpen(true)
+  await setDirectRegistrationOpen(true)
   await confirm(
     await walletOf(owner).writeContract({
       address: CONTRACTS.ETHRegistrarController,
@@ -246,7 +246,7 @@ export const register = async (label: string, owner: User) => {
       value: base + premium,
     }),
   )
-  await setPublicSalesOpen(false)
+  await setDirectRegistrationOpen(false)
 }
 
 export const setAllowance = async (registrar: User, dollars: number) =>

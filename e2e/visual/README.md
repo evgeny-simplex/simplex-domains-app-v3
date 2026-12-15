@@ -27,7 +27,7 @@ The workflow Visual runs on pull requests and on pushes to `simplex`. Before a p
 | Input | Value |
 |---|---|
 | chain at each test's start | `chain/state.json.gz`, block time 2026-03-02 12:00:01 UTC, 1000 ETH at the zero address, the `from` of the access-list call in the dApp's fee estimate, as it holds ETH on mainnet |
-| mainnet settings | ETH/USD 1696.64538978, public sales closed, the general terms link of mainnet, the reserved and community names set on mainnet at the block in `chain/source.json` and those of `deploy-local.mjs`; a test opens sales when it needs them |
+| mainnet settings | ETH/USD 1696.64538978, direct registration closed, the general terms link of mainnet, the reserved and community names set on mainnet at the block in `chain/source.json` and those of `deploy-local.mjs`; a test opens direct registration when it needs it |
 | community terms | the names conditions at an earlier commit of simplex-chat, so that an acceptance of the general terms differs from one of the community terms; on mainnet both links are equal |
 | block time | previous block + 1 s |
 | browser clock | fixed at the time of the latest block, set at each page load, before a screen of the commitment wait and after the wait |
