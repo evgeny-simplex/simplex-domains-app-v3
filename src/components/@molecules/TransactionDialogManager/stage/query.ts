@@ -2,6 +2,7 @@ import { QueryFunctionContext } from '@tanstack/react-query'
 import { CallParameters, getFeeHistory, SendTransactionReturnType } from '@wagmi/core'
 import { Dispatch } from 'react'
 import {
+  Address,
   BaseError,
   Hash,
   HttpRequestError,
@@ -210,9 +211,7 @@ const requireAvailableName = async (client: ClientWithEns, data: TransactionData
   throw new Error(answer ? `${data.name} is not available.` : uncheckedName(data.name))
 }
 
-const requireUnrefusedOwner = async (
-  data: TransactionData<'registerName'> | TransactionData<'acceptTerms'>,
-) => {
+const requireUnrefusedOwner = async (data: { name: string; owner: Address }) => {
   const answer = await checkName(data).catch(() => undefined)
   if (!answer) throw new Error(uncheckedName(data.name))
   if (answer.walletRefused) throw new Error(ownerRefused)
@@ -231,6 +230,16 @@ export const createTransactionRequestUnsafe = async ({
     await requireUnrefusedOwner(
       params.data as TransactionData<'registerName'> | TransactionData<'acceptTerms'>,
     )
+  else if (params.name === 'acceptRenewalTerms')
+    await requireUnrefusedOwner({
+      name: (params.data as TransactionData<'acceptRenewalTerms'>).name,
+      owner: connectorClient.account.address,
+    })
+  else if (params.name === 'extendNames')
+    await requireUnrefusedOwner({
+      name: (params.data as TransactionData<'extendNames'>).names[0],
+      owner: connectorClient.account.address,
+    })
 
   const transactionRequest = await createTransactionRequest({
     name: params.name,
