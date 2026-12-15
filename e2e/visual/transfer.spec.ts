@@ -303,7 +303,9 @@ const renewAfterTheTerms = async (
   await page.route(NAME_CHECK, answer)
   await advance(300n)
   await app.syncClock()
+  const expiry = await expiryOf(label)
   await page.getByTestId('transaction-modal-complete-button').click()
+  return expiry
 }
 
 test('a renewal by a listed holder', async ({ page, app }) => {
@@ -320,8 +322,7 @@ test('a renewal by a listed holder', async ({ page, app }) => {
 
 test('a renewal by a holder listed after its terms acceptance', async ({ page, app }) => {
   const label = 'extendedname'
-  await renewAfterTheTerms(page, app, label, refuseOwner)
-  const expiry = await expiryOf(label)
+  const expiry = await renewAfterTheTerms(page, app, label, refuseOwner)
   await expect(transactionDialog(page)).toContainText(OWNER_REFUSED)
   await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
   await matchDialog(page, 'extend-refused')
@@ -330,8 +331,7 @@ test('a renewal by a holder listed after its terms acceptance', async ({ page, a
 
 test('a renewal while the name cannot be checked', async ({ page, app }) => {
   const label = 'extendedname'
-  await renewAfterTheTerms(page, app, label, (route) => route.abort())
-  const expiry = await expiryOf(label)
+  const expiry = await renewAfterTheTerms(page, app, label, (route) => route.abort())
   await expect(transactionDialog(page)).toContainText(
     `${label}.${TLD} could not be checked, and is checked again on the next block.`,
   )

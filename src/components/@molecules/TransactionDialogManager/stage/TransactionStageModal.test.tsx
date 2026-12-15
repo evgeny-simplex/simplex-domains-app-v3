@@ -6,7 +6,7 @@ import { createInstance } from 'i18next'
 import { ComponentProps } from 'react'
 import { Account, HttpRequestError, TransactionRequest } from 'viem'
 import { estimateGas, prepareTransactionRequest } from 'viem/actions'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useClient, useConnections, useConnectorClient, useSendTransaction } from 'wagmi'
 
 import common from '@app/../public/locales/en/common.json'
@@ -155,6 +155,10 @@ const clickRequest = async () => {
 describe('TransactionStageModal', () => {
   mockUseRecentTransactions.mockReturnValue([])
   mockUseSendTransaction.mockReturnValue({})
+
+  afterEach(() => {
+    mockCheckName.mockImplementation(actualCheckName)
+  })
 
   beforeEach(() => {
     mockUseClient.mockReturnValue({})
@@ -438,7 +442,6 @@ describe('TransactionStageModal', () => {
           name: 'alicebakery.simplex',
           owner: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
         })
-        mockCheckName.mockImplementation(actualCheckName)
       })
     })
     describe('sent', () => {
