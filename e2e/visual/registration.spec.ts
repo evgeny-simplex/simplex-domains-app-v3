@@ -30,6 +30,8 @@ import {
   matchTransactionDialog,
   NAME_CHECK,
   networkFeeEstimated,
+  OWNER_REFUSED,
+  refuseOwner,
   scrollTermsToEnd,
   TERMS_TITLE,
   test,
@@ -172,11 +174,6 @@ test('registration of a name made unavailable before its commit', async ({ page,
   await expect(page.getByTestId('transaction-modal-confirm-button')).toBeDisabled()
   await matchDialog(page, 'unavailable-commit')
 })
-
-const OWNER_REFUSED = 'We cannot register a name to this address. Please contact support.'
-
-const refuseOwner = (route: Route) =>
-  route.fulfill({ json: { unavailable: false, walletRefused: true } })
 
 test('registration to a listed owner', async ({ page, app }) => {
   await setPublicSalesOpen(true)
