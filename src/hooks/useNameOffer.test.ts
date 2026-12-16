@@ -148,14 +148,20 @@ describe('getConnectedHolder', () => {
 })
 
 describe('useConnectedHolder', () => {
-  it('reads the offer, the connected accounts and the allowance of the selected account', () => {
-    vi.mocked(useAccountSafely).mockReturnValue({
-      address: '0x4444444444444444444444444444444444444444',
-      addresses: ['0x4444444444444444444444444444444444444444', HOLDER],
-    } as never)
-    vi.mocked(useReadContract).mockReturnValue({ data: 5n, isError: false } as never)
-    vi.mocked(useQuery).mockReturnValue({ data: { holder: HOLDER, isHolder: false } } as never)
-    const { result } = renderHook(() => useConnectedHolder({ name: 'alice.testing' }))
-    expect(result.current.connectedHolder).toEqual({ kind: 'relayed', account: HOLDER })
-  })
+  it.each(['registrarCredits', 'registrarAllowance'])(
+    'reads the offer, the connected accounts and the allowance of the selected account from %s',
+    (getter) => {
+      vi.mocked(useAccountSafely).mockReturnValue({
+        address: '0x4444444444444444444444444444444444444444',
+        addresses: ['0x4444444444444444444444444444444444444444', HOLDER],
+      } as never)
+      vi.mocked(useReadContract).mockImplementation((({ functionName }: { functionName: string }) =>
+        functionName === getter
+          ? { data: 5n, isError: false }
+          : { data: undefined, isError: true }) as never)
+      vi.mocked(useQuery).mockReturnValue({ data: { holder: HOLDER, isHolder: false } } as never)
+      const { result } = renderHook(() => useConnectedHolder({ name: 'alice.testing' }))
+      expect(result.current.connectedHolder).toEqual({ kind: 'relayed', account: HOLDER })
+    },
+  )
 })

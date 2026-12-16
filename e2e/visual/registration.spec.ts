@@ -286,7 +286,7 @@ test('registration from a registrar allowance while direct registration is close
   await matchTransactionDialog(page, 'allowance-register-confirm', countdown(page))
   await completeRegistrationStep(page)
 
-  await expect(page.getByTestId('invoice-item-0-amount-usd')).toHaveText('$100.00')
+  await expect(page.getByTestId('invoice-item-0-charge')).toHaveText('$100.00')
   await matchLastingScreen(page, 'allowance-complete.png')
   expect(await holderOf(label)).toBe(accountOf(PARTNER).address)
 })

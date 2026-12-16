@@ -68,6 +68,8 @@
     "invalid_date": "Invalid Date",
     "yrs_one": "{{count}} yr",
     "yrs_other": "{{count}} yrs",
+    "credits_one": "{{count}} credit",
+    "credits_other": "{{count}} credits",
     "gas": "{{value}} gas",
     "selected": "{{count}} selected",
     "perPage": "{{count}} per page"

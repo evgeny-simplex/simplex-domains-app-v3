@@ -169,11 +169,22 @@ describe('Pricing', () => {
   const connect = (isReconnected: boolean) =>
     act(() => onConnect?.({ isReconnected } as Parameters<OnConnect>[0]))
 
+  const readSponsor = (
+    getter: 'registrarCredits' | 'registrarAllowance',
+    amount: bigint,
+    price?: { base: bigint; premium: bigint },
+  ) =>
+    mockUseReadContract.mockImplementation(((parameters: { functionName: string }) => {
+      if (parameters.functionName === 'resolutionPriceUSD') return { data: price, isLoading: false }
+      if (parameters.functionName === getter) return { data: amount, isLoading: false }
+      return { data: undefined, isLoading: false, isError: true }
+    }) as never)
+
   const readAllowance = (allowance: bigint, price?: { base: bigint; premium: bigint }) =>
-    mockUseReadContract.mockImplementation(((parameters: { functionName: string }) => ({
-      data: parameters.functionName === 'registrarAllowance' ? allowance : price,
-      isLoading: false,
-    })) as never)
+    readSponsor('registrarAllowance', allowance, price)
+
+  const readCredits = (credits: bigint) =>
+    readSponsor('registrarCredits', credits, { base: 100n * USD, premium: 0n })
 
   const setLoaded = () => {
     readAllowance(0n)
@@ -600,6 +611,91 @@ describe('Pricing', () => {
     expect(screen.getByTestId('simplex-info-panel')).toHaveTextContent('nft gated')
     await userEvent.click(screen.getByTestId('next-button'))
     expect(vi.mocked(props.callback).mock.calls[0][0].credit).toBeUndefined()
+  })
+
+  it('should register with the credits of the account while public sales are closed', async () => {
+    mockUseControllerLimits.mockReturnValue({ minCharLength: 6, publicSalesOpen: false })
+    readCredits(10n)
+    nameTerms('general')
+    const props = makeProps()
+    render(<Pricing {...props} />)
+    expect(screen.queryByTestId('public-sales-closed')).not.toBeInTheDocument()
+    expect(mockUseReadContract).toHaveBeenCalledWith(
+      expect.objectContaining({
+        address: SPONSOR,
+        functionName: 'registrarCredits',
+        args: ['0x123'],
+      }),
+    )
+    expect(screen.getByText('unit.credits.2')).toBeVisible()
+    expect(screen.getByText('invoice.allowanceLeft')).toBeVisible()
+    expect(screen.getByText('unit.credits.8')).toBeVisible()
+    expect(screen.queryByText('$100.00')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('full-invoice')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByTestId('terms-accept'))
+    expect(screen.getByTestId('next-button')).toHaveTextContent(
+      'steps.pricing.registerWithAllowance',
+    )
+    await userEvent.click(screen.getByTestId('next-button'))
+    expect(props.callback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        seconds: yearsToSeconds(2),
+        paymentMethodChoice: 'allowance',
+        credit: { owner: '0x123' },
+      }),
+    )
+  })
+
+  it('should charge a credit for each whole year of the registration', async () => {
+    readCredits(2n)
+    const seconds = yearsToSeconds(2) + 364 * 86400
+    const props = makeProps({
+      linkRecords: undefined,
+      registrationData: {
+        seconds,
+        durationType: 'date',
+        started: false,
+        credit: { owner: '0x123' },
+      } as RegistrationReducerDataItem,
+    })
+    render(<Pricing {...props} />)
+    expect(screen.getByText('unit.credits.2')).toBeVisible()
+    expect(screen.getByText('unit.credits')).toBeVisible()
+    await userEvent.click(screen.getByTestId('next-button'))
+    expect(props.callback).toHaveBeenCalledWith(
+      expect.objectContaining({ seconds, credit: { owner: '0x123' } }),
+    )
+  })
+
+  it('should not register for more years than the credits left', () => {
+    readCredits(1n)
+    render(<Pricing {...makeProps()} />)
+    expect(screen.getByText('unit.credits.-1')).toBeVisible()
+    expect(screen.getByTestId('next-button')).toBeDisabled()
+    expect(screen.getByTestId('next-button')).toHaveTextContent('steps.pricing.allowanceTooLow')
+  })
+
+  it('should register with ETH without credits', async () => {
+    readCredits(0n)
+    const props = makeProps({ linkRecords: undefined })
+    render(<Pricing {...props} />)
+    expect(screen.getByTestId('full-invoice')).toBeInTheDocument()
+    await userEvent.click(screen.getByTestId('next-button'))
+    expect(vi.mocked(props.callback).mock.calls[0][0].credit).toBeUndefined()
+  })
+
+  it('should count the allowance in credits once the sponsor answers them', () => {
+    mockUseReadContract.mockImplementation(((parameters: { functionName: string }) => ({
+      data: {
+        registrarCredits: 10n,
+        registrarAllowance: 1000n * USD,
+        resolutionPriceUSD: { base: 100n * USD, premium: 0n },
+      }[parameters.functionName],
+      isLoading: false,
+    })) as never)
+    render(<Pricing {...makeProps()} />)
+    expect(screen.getByText('unit.credits.2')).toBeVisible()
+    expect(screen.queryByText('$100.00')).not.toBeInTheDocument()
   })
 
   it.each([

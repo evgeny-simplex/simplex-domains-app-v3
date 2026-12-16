@@ -213,7 +213,7 @@ const useEthInvoice = (
               }),
             }),
             ...(credited
-              ? { usd: registerReceipt && getAllowanceCharge(registerReceipt.logs) }
+              ? { charge: registerReceipt && getAllowanceCharge(registerReceipt.logs) }
               : { value }),
           },
           { label: t('invoice.transactionFees'), value: totalNetFee },

@@ -6,6 +6,7 @@ import { CalendarSVG, Colors, Dropdown, Skeleton, Typography } from '@ensdomains
 import { CurrencyText } from '@app/components/@atoms/CurrencyText/CurrencyText'
 import { useCalendarOptions } from '@app/hooks/useCalendarOptions'
 import { makeDisplay } from '@app/utils/currency'
+import { AllowanceAmount } from '@app/utils/snrcSponsor'
 import { formatExpiry } from '@app/utils/utils'
 
 const ReminderContainer = styled(Typography)(
@@ -75,7 +76,7 @@ export type InvoiceItem = { label: string } & (
       /* Percentage buffer to multiply value by when displaying in ETH, defaults to 100 */
       bufferPercentage?: bigint
     }
-  | { usd: bigint | undefined }
+  | { charge: AllowanceAmount | undefined }
 )
 
 type Props = {
@@ -96,10 +97,12 @@ export const Invoice = ({ name, expiryTitle, expiryDate, items }: Props) => {
           <Typography fontVariant="small" color="grey">
             {item.label}
           </Typography>
-          {'usd' in item ? (
-            <Skeleton loading={item.usd === undefined}>
-              <Typography color="textPrimary" data-testid={`invoice-item-${inx}-amount-usd`}>
-                {makeDisplay({ value: item.usd ?? 0n, symbol: 'usd' })}
+          {'charge' in item ? (
+            <Skeleton loading={item.charge === undefined}>
+              <Typography color="textPrimary" data-testid={`invoice-item-${inx}-charge`}>
+                {item.charge?.unit === 'credits'
+                  ? t('unit.credits', { count: Number(item.charge.amount) })
+                  : makeDisplay({ value: item.charge?.amount ?? 0n, symbol: 'usd' })}
               </Typography>
             </Skeleton>
           ) : (

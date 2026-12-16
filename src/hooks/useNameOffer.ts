@@ -93,7 +93,7 @@ export const useConnectedHolder = ({ name }: UseNameOfferParameters) => {
   const connectedHolder = getConnectedHolder({
     offer: offer.data,
     addresses,
-    allowance: allowance.data,
+    allowance: allowance?.amount,
   })
   return { offer, connectedHolder }
 }

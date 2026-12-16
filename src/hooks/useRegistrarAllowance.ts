@@ -2,7 +2,8 @@ import { Address, parseAbi } from 'viem'
 import { useChainId, useReadContract } from 'wagmi'
 
 import { getSnrcAddresses, getSponsorAddress } from '@app/constants/chains'
-import { sponsorAbi } from '@app/utils/snrcSponsor'
+import { AllowanceAmount, sponsorAbi } from '@app/utils/snrcSponsor'
+import { ONE_YEAR } from '@app/utils/time'
 
 import { useAccountSafely } from './account/useAccountSafely'
 
@@ -39,34 +40,52 @@ export const useAccountAllowance = () => {
   const sponsor = getSponsorAddress(chainId)
   const enabled = !!sponsor && !!address
 
-  const allowance = useReadContract({
+  const read = {
     address: sponsor,
     abi: sponsorAbi,
-    functionName: 'registrarAllowance',
-    args: address ? [address] : undefined,
+    args: address ? ([address] as const) : undefined,
     query: { enabled },
-  })
-  return { allowance, enabled }
+  }
+  const credits = useReadContract({ ...read, functionName: 'registrarCredits' })
+  const usd = useReadContract({ ...read, functionName: 'registrarAllowance' })
+  const allowance: AllowanceAmount | undefined =
+    credits.data !== undefined
+      ? { unit: 'credits', amount: credits.data }
+      : usd.data !== undefined
+        ? { unit: 'usd', amount: usd.data }
+        : undefined
+
+  return {
+    allowance,
+    isError: credits.isError && usd.isError,
+    refetch: () => Promise.all([credits.refetch(), usd.refetch()]),
+    enabled,
+  }
 }
 
 export const useRegistrarAllowance = ({ name, seconds }: { name: string; seconds: number }) => {
   const chainId = useChainId()
   const { ETHRegistrarController } = getSnrcAddresses(chainId)
-  const { allowance, enabled } = useAccountAllowance()
+  const { allowance, isError, refetch, enabled } = useAccountAllowance()
 
-  const price = useReadContract({
+  const priceUSD = useReadContract({
     address: ETHRegistrarController as Address | undefined,
     abi: resolutionPriceUsdAbi,
     functionName: 'resolutionPriceUSD',
     args: [name.split('.')[0], BigInt(seconds)],
     query: { enabled },
   })
+  const price =
+    allowance &&
+    (allowance.unit === 'credits'
+      ? { base: BigInt(seconds) / BigInt(ONE_YEAR), premium: 0n }
+      : priceUSD.data)
 
   return {
-    status: getAllowanceStatus({ enabled, data: allowance.data, isError: allowance.isError }),
-    allowance: allowance.data,
-    price: price.data,
-    covers: coversPrice(allowance.data, price.data),
-    refetch: allowance.refetch,
+    status: getAllowanceStatus({ enabled, data: allowance?.amount, isError }),
+    allowance,
+    price,
+    covers: coversPrice(allowance?.amount, price),
+    refetch,
   }
 }

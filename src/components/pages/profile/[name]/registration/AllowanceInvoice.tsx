@@ -7,17 +7,19 @@ import {
   LineItem as InvoiceLineItem,
 } from '@app/components/@atoms/Invoice/Invoice'
 import { makeDisplay } from '@app/utils/currency'
+import { AllowanceAmount } from '@app/utils/snrcSponsor'
 import { formatDurationOfDates } from '@app/utils/utils'
 
 type Props = {
   seconds: number
-  allowance?: bigint
+  allowance?: AllowanceAmount
   price?: { base: bigint; premium: bigint }
   estimatedGasFee?: bigint
 }
 
 const AllowanceInvoice = ({ seconds, allowance, price, estimatedGasFee }: Props) => {
   const { t } = useTranslation(['register', 'common'])
+  const unit = allowance?.unit ?? 'usd'
 
   const items = [
     {
@@ -29,17 +31,19 @@ const AllowanceInvoice = ({ seconds, allowance, price, estimatedGasFee }: Props)
         }),
       }),
       value: price?.base,
-      symbol: 'usd',
+      symbol: unit,
     },
     ...(price?.premium
-      ? [{ label: t('invoice.temporaryPremium'), value: price.premium, symbol: 'usd' }]
+      ? [{ label: t('invoice.temporaryPremium'), value: price.premium, symbol: unit }]
       : []),
     { label: t('invoice.estimatedNetworkFee'), value: estimatedGasFee, symbol: 'eth' },
     {
       label: t('invoice.allowanceLeft'),
       value:
-        allowance === undefined || !price ? undefined : allowance - price.base - price.premium,
-      symbol: 'usd',
+        allowance === undefined || !price
+          ? undefined
+          : allowance.amount - price.base - price.premium,
+      symbol: unit,
     },
   ]
 
@@ -49,7 +53,11 @@ const AllowanceInvoice = ({ seconds, allowance, price, estimatedGasFee }: Props)
         <InvoiceLineItem key={label}>
           <div>{label}</div>
           <Skeleton loading={value === undefined}>
-            <div>{makeDisplay({ value: value ?? 0n, symbol })}</div>
+            <div>
+              {symbol === 'credits'
+                ? t('unit.credits', { count: Number(value ?? 0n), ns: 'common' })
+                : makeDisplay({ value: value ?? 0n, symbol })}
+            </div>
           </Skeleton>
         </InvoiceLineItem>
       ))}

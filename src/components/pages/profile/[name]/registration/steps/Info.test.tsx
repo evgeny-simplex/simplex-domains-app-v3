@@ -97,14 +97,17 @@ const signedCredit = ({
   } as const
 }
 
-const readAllowance = (allowance: bigint) =>
-  mockFunction(useReadContract).mockImplementation(((parameters: { functionName: string }) => ({
-    data:
-      parameters.functionName === 'registrarAllowance'
-        ? allowance
-        : { base: 100n * USD, premium: 0n },
-    isLoading: false,
-  })) as never)
+const readSponsor = (getter: 'registrarCredits' | 'registrarAllowance', amount: bigint) =>
+  mockFunction(useReadContract).mockImplementation(((parameters: { functionName: string }) => {
+    if (parameters.functionName === 'resolutionPriceUSD')
+      return { data: { base: 100n * USD, premium: 0n }, isLoading: false }
+    if (parameters.functionName === getter) return { data: amount, isLoading: false }
+    return { data: undefined, isLoading: false, isError: true }
+  }) as never)
+
+const readAllowance = (allowance: bigint) => readSponsor('registrarAllowance', allowance)
+
+const readCredits = (credits: bigint) => readSponsor('registrarCredits', credits)
 
 const begin = async () => {
   await waitFor(() => expect(screen.getByTestId('next-button')).toBeEnabled())
@@ -145,6 +148,24 @@ describe('Info', () => {
 
   it('a registration from an allowance that no longer covers it cannot begin', () => {
     readAllowance(50n * USD)
+    render(info({ ...registrationData, credit: { owner: '0x123' } }))
+    expect(screen.getByTestId('next-button')).toBeDisabled()
+    expect(screen.getByTestId('next-button')).toHaveTextContent('steps.pricing.allowanceTooLow')
+  })
+
+  it('the charge of a registration from credits, and the credits left after it, are shown', () => {
+    readCredits(10n)
+    render(info({ ...registrationData, credit: { owner: '0x123' } }))
+    expect(screen.queryByTestId('full-invoice')).not.toBeInTheDocument()
+    expect(screen.getByText('unit.credits.2')).toBeVisible()
+    expect(screen.queryByText('$100.00')).not.toBeInTheDocument()
+    expect(screen.getByText('invoice.allowanceLeft')).toBeVisible()
+    expect(screen.getByText('unit.credits.8')).toBeVisible()
+    expect(screen.getByTestId('next-button')).toBeEnabled()
+  })
+
+  it('a registration from credits that no longer cover it cannot begin', () => {
+    readCredits(1n)
     render(info({ ...registrationData, credit: { owner: '0x123' } }))
     expect(screen.getByTestId('next-button')).toBeDisabled()
     expect(screen.getByTestId('next-button')).toHaveTextContent('steps.pricing.allowanceTooLow')

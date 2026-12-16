@@ -40,26 +40,36 @@ describe('the sponsored registration', () => {
     )
   })
 
-  it("is charged the spentUSD of the sponsor's RegistrarAllowanceSpent log", () => {
-    const event = parseAbi([
+  it.each([
+    [
+      'RegistrarCreditsSpent',
+      'event RegistrarCreditsSpent(address indexed registrar, uint256 spent, uint256 remaining)',
+      [2n, 325n],
+      { unit: 'credits', amount: 2n },
+    ],
+    [
+      'RegistrarAllowanceSpent',
       'event RegistrarAllowanceSpent(address indexed registrar, uint256 spentUSD, uint256 remainingUSD)',
-    ])
-    const spent = {
-      address: SPONSOR,
-      topics: encodeEventTopics({
-        abi: event,
-        eventName: 'RegistrarAllowanceSpent',
-        args: { registrar: REGISTRAR },
-      }),
-      data: encodeAbiParameters(parseAbiParameters('uint256, uint256'), [
-        100n * 10n ** 18n,
-        900n * 10n ** 18n,
-      ]),
-    }
-    const unrelated = { address: SPONSOR, topics: [`0x${'99'.repeat(32)}`], data: '0x' }
-    expect(getAllowanceCharge([unrelated, spent] as never)).toBe(100n * 10n ** 18n)
-    expect(getAllowanceCharge([unrelated] as never)).toBeUndefined()
-  })
+      [100n * 10n ** 18n, 900n * 10n ** 18n],
+      { unit: 'usd', amount: 100n * 10n ** 18n },
+    ],
+  ] as const)(
+    "is charged the amount spent in the sponsor's %s log",
+    (eventName, event, amounts, charge) => {
+      const spent = {
+        address: SPONSOR,
+        topics: encodeEventTopics({
+          abi: parseAbi([event]),
+          eventName,
+          args: { registrar: REGISTRAR },
+        } as never),
+        data: encodeAbiParameters(parseAbiParameters('uint256, uint256'), amounts),
+      }
+      const unrelated = { address: SPONSOR, topics: [`0x${'99'.repeat(32)}`], data: '0x' }
+      expect(getAllowanceCharge([unrelated, spent] as never)).toEqual(charge)
+      expect(getAllowanceCharge([unrelated] as never)).toBeUndefined()
+    },
+  )
 
   it('is one call to the sponsor with the registration the temporary owner signed', () => {
     const intent = {
@@ -75,6 +85,11 @@ describe('the sponsored registration', () => {
     [
       'InsufficientAllowance',
       'error InsufficientAllowance(uint256 required, uint256 available)',
+      [2n, 1n],
+    ],
+    [
+      'InsufficientCredits',
+      'error InsufficientCredits(uint256 required, uint256 available)',
       [2n, 1n],
     ],
     ['DisputeDaysOutOfRange', 'error DisputeDaysOutOfRange(uint256 disputeDays)', [200n]],

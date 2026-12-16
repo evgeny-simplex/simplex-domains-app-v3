@@ -24,20 +24,38 @@ const SELECTED = '0x2222222222222222222222222222222222222222'
 const TEMPORARY_OWNER = '0x7777777777777777777777777777777777777777'
 const SPONSOR = '0x5555555555555555555555555555555555555555'
 
-const spentLog = {
+const spentLog = (event: string, eventName: string, amounts: readonly [bigint, bigint]) => ({
   address: SPONSOR,
   topics: encodeEventTopics({
-    abi: parseAbi([
-      'event RegistrarAllowanceSpent(address indexed registrar, uint256 spentUSD, uint256 remainingUSD)',
-    ]),
-    eventName: 'RegistrarAllowanceSpent',
+    abi: parseAbi([event]),
+    eventName,
     args: { registrar: SELECTED },
-  }),
-  data: encodeAbiParameters(parseAbiParameters('uint256, uint256'), [
-    100n * 10n ** 18n,
-    900n * 10n ** 18n,
-  ]),
-}
+  } as never),
+  data: encodeAbiParameters(parseAbiParameters('uint256, uint256'), amounts),
+})
+
+const allowanceSpent = spentLog(
+  'event RegistrarAllowanceSpent(address indexed registrar, uint256 spentUSD, uint256 remainingUSD)',
+  'RegistrarAllowanceSpent',
+  [100n * 10n ** 18n, 900n * 10n ** 18n],
+)
+
+const creditsSpent = spentLog(
+  'event RegistrarCreditsSpent(address indexed registrar, uint256 spent, uint256 remaining)',
+  'RegistrarCreditsSpent',
+  [2n, 325n],
+)
+
+const registered = (spent: ReturnType<typeof spentLog>) =>
+  mockFunction(useTransactionFlow).mockReturnValue({
+    getLatestTransaction: (key: string) => ({
+      minedData: {
+        gasUsed: 100_000n,
+        effectiveGasPrice: 10n ** 9n,
+        logs: key.startsWith('register-') ? [spent] : [],
+      },
+    }),
+  } as never)
 
 const complete = (credit?: RegistrationReducerDataItem['credit']) => (
   <Complete
@@ -54,15 +72,7 @@ const complete = (credit?: RegistrationReducerDataItem['credit']) => (
 describe('Complete', () => {
   beforeEach(() => {
     mockFunction(useAccount).mockReturnValue({ address: SELECTED } as never)
-    mockFunction(useTransactionFlow).mockReturnValue({
-      getLatestTransaction: (key: string) => ({
-        minedData: {
-          gasUsed: 100_000n,
-          effectiveGasPrice: 10n ** 9n,
-          logs: key.startsWith('register-') ? [spentLog] : [],
-        },
-      }),
-    } as never)
+    registered(allowanceSpent)
     mockFunction(useRegistrationValueFromRegisterReceipt).mockReturnValue({
       data: 10n ** 16n,
       isLoading: false,
@@ -73,7 +83,14 @@ describe('Complete', () => {
 
   it('the charge of a registration from the allowance is shown in USD', () => {
     render(complete({ owner: SELECTED }))
-    expect(screen.getByTestId('invoice-item-0-amount-usd')).toHaveTextContent('$100.00')
+    expect(screen.getByTestId('invoice-item-0-charge')).toHaveTextContent('$100.00')
+    expect(screen.queryByTestId('invoice-item-0-amount')).not.toBeInTheDocument()
+  })
+
+  it('the charge of a registration from credits is shown in credits', () => {
+    registered(creditsSpent)
+    render(complete({ owner: SELECTED }))
+    expect(screen.getByTestId('invoice-item-0-charge')).toHaveTextContent('unit.credits.2')
     expect(screen.queryByTestId('invoice-item-0-amount')).not.toBeInTheDocument()
   })
 

@@ -16,12 +16,16 @@ export type SignedCredit = Required<Credit>
 
 export type SigningState = { policyNonce: bigint; sponsorNonce: bigint; maxCommitmentAge: bigint }
 
+export type AllowanceAmount = { unit: 'credits' | 'usd'; amount: bigint }
+
 const COMMIT_MARGIN = 3600n
 
 export const sponsorAbi = parseAbi([
   'struct Registration { string label; address owner; uint256 duration; bytes32 secret; address resolver; bytes[] data; uint8 reverseRecord; bytes32 referrer; }',
+  'function registrarCredits(address registrar) view returns (uint256)',
   'function registrarAllowance(address registrar) view returns (uint256)',
   'function registerWithCredit(Registration registration, uint256 disputeDays, uint256 nonce, uint256 deadline, bytes sig)',
+  'event RegistrarCreditsSpent(address indexed registrar, uint256 spent, uint256 remaining)',
   'event RegistrarAllowanceSpent(address indexed registrar, uint256 spentUSD, uint256 remainingUSD)',
 ])
 
@@ -47,9 +51,17 @@ export const makeRegisterWithCreditCall = ({
     ],
   }) as const
 
-export const getAllowanceCharge = (logs: Log[]) =>
-  parseEventLogs({ abi: sponsorAbi, eventName: 'RegistrarAllowanceSpent', logs })[0]?.args
-    .spentUSD
+export const getAllowanceCharge = (logs: Log[]): AllowanceAmount | undefined => {
+  const [spent] = parseEventLogs({
+    abi: sponsorAbi,
+    eventName: ['RegistrarCreditsSpent', 'RegistrarAllowanceSpent'],
+    logs,
+  })
+  if (!spent) return undefined
+  return spent.eventName === 'RegistrarCreditsSpent'
+    ? { unit: 'credits', amount: spent.args.spent }
+    : { unit: 'usd', amount: spent.args.spentUSD }
+}
 
 export const isSignedFor = (
   credit: Credit,
